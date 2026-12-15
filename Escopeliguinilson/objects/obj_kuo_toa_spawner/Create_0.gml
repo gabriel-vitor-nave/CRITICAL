@@ -1,0 +1,50 @@
+// Times are in seconds. Distances are in room pixels.
+spawn_cooldown_min = 9;
+spawn_cooldown_max = 10;
+spawn_min_distance = 240;
+spawn_warning = 0.25;
+// With the 0.25s warning, average about 4.4 Kuo-toas and 2.9 kobolds per minute.
+kobold_chance = 0.40;
+spawn_scale = 4;
+kobold_scale = 4;
+spawn_kind = obj_kuo_toa;
+pending_scale = spawn_scale;
+spawn_pending = false;
+spawn_x = 0;
+spawn_y = 0;
+
+if (!variable_global_exists("kuo_spawn_seeded")) {
+    randomize();
+    global.kuo_spawn_seeded = true;
+}
+spawn_cooldown = random_range(spawn_cooldown_min, spawn_cooldown_max);
+
+spawn_left = 0;
+spawn_right = 0;
+spawn_top = 0;
+spawn_bottom = 0;
+var _poses = [spr_kuo_toa, spr_kobold_melee_side_idle, spr_kobold_melee_up_idle, spr_kobold_melee_down_idle];
+for (var _i = 0; _i < array_length(_poses); _i++) {
+    var _spr = _poses[_i];
+    var _scale = _spr == spr_kuo_toa ? spawn_scale : kobold_scale;
+    var _ox = sprite_get_xoffset(_spr);
+    var _oy = sprite_get_yoffset(_spr);
+    spawn_left = max(spawn_left, _ox * _scale);
+    spawn_right = max(spawn_right, (sprite_get_width(_spr) - _ox) * _scale);
+    spawn_top = max(spawn_top, _oy * _scale);
+    spawn_bottom = max(spawn_bottom, (sprite_get_height(_spr) - _oy) * _scale);
+}
+
+spawn_position_clear = function(_x, _y) {
+    var _player = instance_nearest(_x, _y, obj_player);
+    if (_player == noone || point_distance(_x, _y, _player.x, _player.y) < spawn_min_distance) {
+        return false;
+    }
+
+    var _left = _x - spawn_left;
+    var _top = _y - spawn_top;
+    var _right = _x + spawn_right - 1;
+    var _bottom = _y + spawn_bottom - 1;
+    return collision_rectangle(_left, _top, _right, _bottom, obj_collisor, false, true) == noone
+        && collision_rectangle(_left, _top, _right, _bottom, obj_enemy, false, true) == noone;
+};
