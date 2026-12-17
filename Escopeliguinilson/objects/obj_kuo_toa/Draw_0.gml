@@ -2,7 +2,7 @@
 var _stride = dcos(720 * image_index / max(1, image_number));
 var _stretch_x = 1 - 0.02 * _stride;
 var _stretch_y = 1 + 0.025 * _stride;
-if (hurt_remaining <= 0 && kuo_state == KuoState.Normal && state_left < kuo_config.cue_time) {
+if (hurt_remaining <= 0 && bite_remaining <= 0 && kuo_state == KuoState.Normal && state_left < kuo_config.cue_time) {
     // Anticipation changes only the drawing, never the collision mask or speed.
     var _load = 1 - state_left / kuo_config.cue_time;
     _stretch_x += 0.15 * _load;

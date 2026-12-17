@@ -4,6 +4,10 @@
 
 O [guia de combate](COMBAT_FOUNDATION.md) reúne os atalhos, os parâmetros editáveis, as regras para incluir uma arma e os comandos para repetir os testes. O comportamento final do Kuo-toa segue a revisão de movimento em linha reta com ricochetes.
 
+## Revisão posterior de animações e duplas
+
+O gerador passou a reservar e revalidar duas posições por ciclo. O Kuo-toa usa as nove animações azuis e mantém a duração própria da mordida em cada direção. A suíte atualizada passou em 51 verificações. Um teste visual separado no Runner percorreu todos os quadros das nove animações de cada espécie. O restante deste relatório registra a versão original da Combat Foundation 0.1, incluindo os resultados de desempenho daquela versão.
+
 ## Auditoria e decisões
 
 A raiz Git era `CRITICAL`, com `main` em `8072cd6`. Havia organização de pastas e metadados do GameMaker, alterações no README e o levantamento anterior. O checkpoint preservou esses 63 arquivos. Não houve push nem merge.

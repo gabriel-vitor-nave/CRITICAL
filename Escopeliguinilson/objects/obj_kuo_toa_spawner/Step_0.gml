@@ -9,12 +9,15 @@ if (!is_undefined(spawn_pending)) {
     exit;
 }
 
-spawn_pending = spawn_find(random(1) < kobold_chance ? obj_kobold_melee : obj_kuo_toa);
+spawn_pending = spawn_pair();
 if (is_undefined(spawn_pending)) {
     spawn_cooldown = 0.4;
     exit;
 }
 spawn_cooldown = spawn_warning;
-var _smoke = instance_create_depth(spawn_pending.px, spawn_pending.py, depth - 1, obj_kuo_toa_smoke);
-_smoke.image_xscale = spawn_pending.scale;
-_smoke.image_yscale = spawn_pending.scale;
+for (var _i = 0; _i < 2; _i++) {
+    var _spot = spawn_pending[_i];
+    var _smoke = instance_create_depth(_spot.px, _spot.py, depth - 1, obj_kuo_toa_smoke);
+    _smoke.image_xscale = _spot.scale;
+    _smoke.image_yscale = _spot.scale;
+}

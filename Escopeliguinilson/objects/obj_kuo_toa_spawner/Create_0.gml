@@ -3,7 +3,7 @@ spawn_cooldown_min = 9;
 spawn_cooldown_max = 10;
 spawn_min_distance = 240;
 spawn_warning = 0.25;
-// With the 0.25s warning, average about 4.4 Kuo-toas and 2.9 kobolds per minute.
+// Each member of the pair gets an independent species roll.
 kobold_chance = 0.40;
 kuo_tuning = kuo_defaults();
 spawn_scale = 4;
@@ -50,17 +50,18 @@ spawn_position_clear = function(_x, _y) {
 };
 
 spawn_available = function() {
-    return enemy_limit <= 0 || instance_number(obj_enemy) < enemy_limit;
+    return enemy_limit <= 0 || instance_number(obj_enemy) + 2 <= enemy_limit;
 };
 
-spawn_find = function(_kind) {
-    if (!spawn_available()) return undefined;
+spawn_find = function(_kind, _first = undefined) {
     var _max_x = room_width - spawn_right;
     var _max_y = room_height - spawn_bottom;
     if (_max_x < spawn_left || _max_y < spawn_top) return undefined;
     repeat (48) {
         var _x = irandom_range(spawn_left, _max_x);
         var _y = irandom_range(spawn_top, _max_y);
+        if (!is_undefined(_first) && abs(_x - _first.px) < spawn_left + spawn_right
+            && abs(_y - _first.py) < spawn_top + spawn_bottom) continue;
         if (spawn_position_clear(_x, _y)) {
             return { px: _x, py: _y, kind: _kind,
                 scale: _kind == obj_kobold_melee ? kobold_scale : spawn_scale };
@@ -69,13 +70,29 @@ spawn_find = function(_kind) {
     return undefined;
 };
 
-// Both manual and delayed spawns validate the actual creation frame.
-spawn_commit = function(_spot) {
-    if (is_undefined(_spot) || !spawn_available() || !spawn_position_clear(_spot.px, _spot.py)) return false;
-    var _enemy = _spot.kind == obj_kuo_toa
-        ? instance_create_layer(_spot.px, _spot.py, layer, _spot.kind, { kuo_config: kuo_tuning })
-        : instance_create_layer(_spot.px, _spot.py, layer, _spot.kind);
-    _enemy.image_xscale = _spot.scale;
-    _enemy.image_yscale = _spot.scale;
+spawn_pair = function(_kind_a = undefined, _kind_b = undefined) {
+    if (!spawn_available()) return undefined;
+    if (is_undefined(_kind_a)) _kind_a = random(1) < kobold_chance ? obj_kobold_melee : obj_kuo_toa;
+    if (is_undefined(_kind_b)) _kind_b = random(1) < kobold_chance ? obj_kobold_melee : obj_kuo_toa;
+    var _a = spawn_find(_kind_a);
+    if (is_undefined(_a)) return undefined;
+    var _b = spawn_find(_kind_b, _a);
+    if (is_undefined(_b)) return undefined;
+    return [_a, _b];
+};
+
+// Validate both positions before creating either enemy. A blocked warning retries as a pair.
+spawn_commit = function(_pair) {
+    if (is_undefined(_pair) || !spawn_available()) return false;
+    if (!spawn_position_clear(_pair[0].px, _pair[0].py)
+        || !spawn_position_clear(_pair[1].px, _pair[1].py)) return false;
+    for (var _i = 0; _i < 2; _i++) {
+        var _spot = _pair[_i];
+        var _enemy = _spot.kind == obj_kuo_toa
+            ? instance_create_layer(_spot.px, _spot.py, layer, _spot.kind, { kuo_config: kuo_tuning })
+            : instance_create_layer(_spot.px, _spot.py, layer, _spot.kind);
+        _enemy.image_xscale = _spot.scale;
+        _enemy.image_yscale = _spot.scale;
+    }
     return true;
 };

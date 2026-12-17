@@ -7,8 +7,8 @@ limit_index = 0;
 notice = "";
 notice_time = 0;
 
-sandbox_spawn = function(_generator, _kind) {
-    if (!_generator.spawn_commit(_generator.spawn_find(_kind))) {
+sandbox_spawn = function(_generator, _kind_a, _kind_b) {
+    if (!_generator.spawn_commit(_generator.spawn_pair(_kind_a, _kind_b))) {
         notice = "Limite ou falta de espaco livre";
         notice_time = 1.2;
     }

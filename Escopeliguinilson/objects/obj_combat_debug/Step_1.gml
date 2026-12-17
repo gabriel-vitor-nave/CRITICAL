@@ -5,8 +5,15 @@ var _s = instance_find(obj_kuo_toa_spawner, 0);
 if (_p == noone || _s == noone) exit;
 notice_time = max(0, notice_time - min(0.05, delta_time * 0.000001));
 
-if (keyboard_check_pressed(vk_f2)) sandbox_spawn(_s, obj_kobold_melee);
-if (keyboard_check_pressed(vk_f3)) sandbox_spawn(_s, obj_kuo_toa);
+var _kobolds = keyboard_check_pressed(vk_f2);
+var _fish = keyboard_check_pressed(vk_f3);
+if (keyboard_check_pressed(ord("B")) || (_kobolds && _fish)) {
+    sandbox_spawn(_s, obj_kobold_melee, obj_kuo_toa);
+} else if (_kobolds) {
+    sandbox_spawn(_s, obj_kobold_melee, obj_kobold_melee);
+} else if (_fish) {
+    sandbox_spawn(_s, obj_kuo_toa, obj_kuo_toa);
+}
 if (keyboard_check_pressed(vk_f4)) show_boxes = !show_boxes;
 if (keyboard_check_pressed(vk_f5)) show_ai = !show_ai;
 if (keyboard_check_pressed(vk_f6)) _p.next_roll = { d20: 20, values: undefined };

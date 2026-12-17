@@ -4,12 +4,12 @@
 
 Abra `Escopeliguinilson/Escopeliguinilson.yyp` e execute o jogo. Use WASD ou setas, **1** para adaga, **2** para magia e **X** ou clique esquerdo para atacar. Espere o goblin colocar o chapéu antes de conjurar. **R** reinicia a sala.
 
-Para isolar o Kuo-toa, pressione **F1**, **F8**, **F9**, **F3** e **F5**. Ande para longe da trajetória inicial e observe o vetor nas paredes. Use **V** para ajustar os valores. Para testar um grupo, limpe com **F9** e pressione **F2** algumas vezes.
+Para observar dois Kuo-toas, pressione **F1**, **F8**, **F9**, **F3** e **F5**. Ande para longe da trajetória inicial e observe o vetor nas paredes. Use **V** para ajustar os valores. Para testar os dois tipos juntos, limpe com **F9** e pressione **B**.
 
 | Com o painel aberto | Ação |
 |---|---|
 | F1 | Abre ou oculta o painel e os desenhos. Os ajustes continuam ativos ao ocultar. |
-| F2 / F3 | Cria um kobold ou Kuo-toa em posição válida. |
+| F2 / F3 / B | Cria dois kobolds, dois Kuo-toas ou um de cada, respectivamente. |
 | F4 / F5 | Alterna caixas de combate e áreas de explosão ou informações de IA. C indica coragem de 0 a 100 e A conta aliados próximos. |
 | F6 | Força 20 no próximo acerto válido, com dados de dano aleatórios. |
 | J / K | Força o mínimo ou máximo normal do próximo acerto. |
@@ -36,7 +36,8 @@ O resultado guarda origem, alvo, equipamento, d20, indicador de crítico, dano e
 - **Armas** em `scripts/scr_weapons/scr_weapons.gml`. Cada jogador recebe definições novas de `combat_loadout()`. A adaga tem buffer de 120 ms e meias larguras de 3 e 7,2 pixels de sprite. A magia mantém cinco direções relativas, intervalo de 0,65 s, 1.000 px/s, raio de 40 px e término no quarto contato com parede.
 - **Kuo-toa** em `scripts/scr_kuo_behavior/scr_kuo_behavior.gml`. Edite `kuo_defaults()` para mudar os padrões. A direção é escolhida ao nascer e refletida nas paredes. Cada instância passa 2–5 s a 280 px/s, sinaliza nos últimos 0,19 s em movimento, acelera em 0,13 s, mantém 480–600 px/s por 0,6–1,2 s e desacelera em 0,32 s. Dano cancela a disparada e inicia nova espera após o recuo. Intervalos e velocidades já sorteados valem até o próximo sorteio. Os ajustes do painel duram só na sala atual.
 - **Kobold** em `objects/obj_kobold_melee/Create_0.gml`. Ajuste `sense_radius` (440), `group_radius` (225), `coordination_radius` (320), `spacing` (58), `flank_radius` (118) e `press_limit` (2). Os scripts `scr_kobold_behavior` e `scr_kobold_group` tratam de percepção, coragem, escolha de papel e oito posições temporárias. Os ataques continuam cardeais.
-- **Gerador** em `objects/obj_kuo_toa_spawner/Create_0.gml`. O intervalo padrão é 9–10 s, com 0,25 s de aviso, 40% de kobolds e distância mínima de 240 px. A posição é validada de novo ao criar o inimigo.
+- **Animações do Kuo-toa** em `objects/obj_kuo_toa/Create_0.gml`. As nove animações azuis cobrem espera, corrida e mordida para lateral, cima e baixo. A antecipação mostra a animação de espera em movimento. A mordida mantém a pose de contato e dura o tempo do sprite escolhido. Em diagonais próximas de 45°, a pose acompanha o eixo que ricocheteou.
+- **Gerador** em `objects/obj_kuo_toa_spawner/Create_0.gml`. Cada ciclo cria dois inimigos após 9–10 s e 0,25 s de aviso. Cada vaga tem 40% de chance de kobold, gerando 48% de duplas mistas, 36% de dois Kuo-toas e 16% de dois kobolds. Os dois locais devem estar separados e a pelo menos 240 px do jogador. Se um ponto ficar ocupado ou faltar espaço no limite, a dupla inteira espera uma nova tentativa.
 
 ## Como adicionar uma arma
 

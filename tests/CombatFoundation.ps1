@@ -107,21 +107,41 @@ switch (test_frame) {
         }
         verify(_ok && abs(_crits - 5000) < 400 && _different > 3000, "100k rolls, crits=" + string(_crits));
         verify(!_d.panel_open && !_p.debug_invulnerable, "clean defaults");
-        var _spot = _s.spawn_find(obj_kobold_melee);
+        var _pair = _s.spawn_pair();
         var _px = _p.x, _py = _p.y;
-        _p.x = _spot.px;
-        _p.y = _spot.py;
-        verify(!_s.spawn_commit(_spot), "reserved spawn became occupied");
+        _p.x = _pair[1].px;
+        _p.y = _pair[1].py;
+        verify(!_s.spawn_commit(_pair) && instance_number(obj_enemy) == 0, "blocked second spot cancels both");
         _p.x = _px;
         _p.y = _py;
+        _s.enemy_limit = 1;
+        verify(is_undefined(_s.spawn_pair()) && !_s.spawn_commit(_pair), "pair needs two free slots");
+        _s.enemy_limit = 0;
+        var _combos = 0;
+        var _valid = true;
+        repeat (100) {
+            var _wave = _s.spawn_pair();
+            var _a = _wave[0], _b = _wave[1];
+            var _kobolds = (_a.kind == obj_kobold_melee) + (_b.kind == obj_kobold_melee);
+            _combos |= 1 << _kobolds;
+            if (abs(_a.px - _b.px) < _s.spawn_left + _s.spawn_right
+                && abs(_a.py - _b.py) < _s.spawn_top + _s.spawn_bottom) _valid = false;
+        }
+        verify(_combos == 7 && _valid, "three pair types and separate locations");
+        _s.spawn_cooldown = 0;
         global.pressed = [vk_f1];
         break;
     case 2:
-        global.pressed = [vk_f2, vk_f3, vk_f4, vk_f5, vk_f7, vk_f8, ord("M"), ord("V"), ord("P")];
+        verify(instance_number(obj_kuo_toa_smoke) == 2 && !instance_number(obj_enemy), "two spawn warnings");
+        _s.spawn_cooldown = 0;
+        with (_s) event_perform(ev_step, ev_step_normal);
+        verify(instance_number(obj_enemy) == 2 && is_undefined(_s.spawn_pending), "one automatic wave spawns exactly two");
+        with (obj_enemy) instance_destroy();
+        global.pressed = [ord("B"), vk_f4, vk_f5, vk_f7, vk_f8, ord("M"), ord("V"), ord("P")];
         break;
     case 3:
         verify(_d.panel_open && _d.show_boxes && _d.show_ai && _p.debug_invulnerable
-            && _s.spawn_paused && instance_number(obj_enemy) == 2, "sandbox and manual spawn");
+            && _s.spawn_paused && instance_number(obj_kobold_melee) == 1 && instance_number(obj_kuo_toa) == 1, "manual mixed pair");
         verify(_d.tune_open && obj_kuo_toa.charge_speed == 290, "live Kuo tuning");
         _p.image_index = 2;
         _p.attack_check_hits();
@@ -133,6 +153,36 @@ switch (test_frame) {
     case 4:
         verify(!_p.debug_invulnerable && !_s.spawn_paused && is_undefined(_p.last_hit)
             && !instance_number(obj_enemy) && _s.kuo_tuning.normal_speed == 280, "clear and reset");
+        _p.debug_invulnerable = true;
+        var _fish = instance_create_depth(_p.x, _p.y, 100, obj_kuo_toa);
+        var _views = [[1, 0, spr_kuo_idle_side, spr_kuo_toa, spr_kuo_bite_side],
+            [0, 1, spr_kuo_idle_down, spr_kuo_run_down, spr_kuo_bite_down],
+            [0, -1, spr_kuo_idle_up, spr_kuo_run_up, spr_kuo_bite_up]];
+        for (var _j = 0; _j < 3; _j++) {
+            var _row = _views[_j];
+            _fish.bite_remaining = 0;
+            _fish.charge_set_velocity(_row[0], _row[1]);
+            _fish.state_left = 0.1;
+            _fish.charge_pose(true);
+            var _idle = _fish.sprite_index == _row[2];
+            _fish.state_left = 1;
+            _fish.charge_pose(true);
+            var _run = _fish.sprite_index == _row[3];
+            _fish.kuo_contact();
+            _fish.charge_pose(true);
+            verify(_idle && _run && _fish.sprite_index == _row[4]
+                && _fish.bite_remaining == sprite_get_number(_row[4]) / sprite_get_speed(_row[4]),
+                "directional Kuo poses and bite duration " + string(_j));
+        }
+        _fish.bite_remaining = 0;
+        _fish.charge_set_velocity(-0.8, 0.6, true, false);
+        _fish.charge_pose(true);
+        verify(_fish.sprite_index == spr_kuo_toa && _fish.charge_facing == -1, "left mirror");
+        _fish.charge_set_velocity(-0.8, -0.6, false, true);
+        _fish.charge_pose(true);
+        verify(_fish.sprite_index == spr_kuo_run_up && _fish.charge_facing == 1, "diagonal wall turn");
+        instance_destroy(_fish);
+        _p.debug_invulnerable = false;
         var _points = [[55,-60], [-55,-60], [50,42], [50,-65]];
         for (var _j = 0; _j < 4; _j++) {
             _p.facing = _j;

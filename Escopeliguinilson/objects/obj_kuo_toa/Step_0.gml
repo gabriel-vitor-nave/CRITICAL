@@ -3,6 +3,9 @@ if (hurt_remaining > 0 && !knocked) {
     speed_trail = [];
     trail_left = 0;
     kuo_normal();
+    bite_remaining = 0;
+    charge_pose(false);
+    image_speed = 0;
 }
 var _dt = enemy_recover(min(delta_time * 0.000001, 0.05));
 if (_dt <= 0) exit;
@@ -40,4 +43,3 @@ repeat (_steps) {
     if (_near_player && !_contact) _contact = kuo_contact();
 }
 charge_pose(_moving);
-image_speed = bite_remaining > 0 || !_moving ? 1 : charge_speed / kuo_config.normal_speed;
