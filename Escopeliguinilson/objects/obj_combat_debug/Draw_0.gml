@@ -21,9 +21,10 @@ if (show_boxes) {
 }
 if (show_ai) {
     draw_set_color(#FFEB94);
+    var _kuo_labels = ["Vagar", "Preparar", "Investida", "Recuperar"];
     with (obj_kuo_toa) {
         draw_line(x, y, x + charge_x * 70, y + charge_y * 70);
-        draw_text(x - 30, y + 30, string(round(charge_speed)) + " px/s");
+        draw_text(x - 40, y + 36, _kuo_labels[kuo_state] + " " + string(round(charge_speed)) + " px/s");
     }
     draw_set_color(#A1ECFF);
     with (obj_kobold_melee) {
