@@ -23,10 +23,7 @@ if (!attacking && _player != noone && _player.hearts > 0) {
     var _dx = _px - x;
     var _dy = _py - y;
     var _range = point_distance(x, y, _px, _py);
-    if (sense_left <= 0) {
-        kobold_sense(_player, _range);
-        kobold_coordinate(_player, _range);
-    }
+    if (sense_left <= 0) kobold_sense(_player, _range);
 
     if (pursuing) {
         pressure_time += _dt;
@@ -40,10 +37,16 @@ if (!attacking && _player != noone && _player.hearts > 0) {
         if (tactic == KoboldMove.Approach) {
             if (_range <= stab_range && abs(_cross - _offset) <= 30
                 && collision_line(x, y, _player.x, _player.y, obj_collisor, false, true) == noone) {
-                if (attack_cooldown <= 0 && kobold_can_strike()) {
+                if (attack_cooldown <= 0) {
                     kobold_release();
-                    attacking = true;
-                    pressure_time = 0;
+                    if (kobold_can_strike()) {
+                        attacking = true;
+                        pressure_time = 0;
+                    } else {
+                        // Let the next perception tick reassign this waiting attacker.
+                        tactic = KoboldMove.Pause;
+                        tactic_time = sense_left + 0.05;
+                    }
                 }
             } else {
                 goal_x = _px - dsin(heading) * _offset;

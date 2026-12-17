@@ -11,12 +11,17 @@ function kobold_sense(_player, _range) {
     ally_count = 0;
     companion = noone;
     var _closest = sense_radius;
+    var _taken = 0, _direct = 0;
     for (var _i = 0; _i < _count; _i++) {
         var _a = nearby[| _i];
         if (_a.hit_points <= 0) continue;
         var _dist = point_distance(x, y, _a.x, _a.y);
-        if (_dist > _closest && _dist > group_radius) continue;
+        if (_dist > _closest && _dist > coordination_radius) continue;
         if (collision_line(x, y, _a.x, _a.y, obj_collisor, false, true) != noone) continue;
+        if (_dist <= coordination_radius && _a.hurt_remaining <= 0) {
+            if (_a.attacking || _a.press_left > 0) _direct++;
+            if (_a.slot_left > 0 && _a.flank_slot >= 0) _taken |= 1 << _a.flank_slot;
+        }
         if (_dist <= group_radius) {
             ally_count++;
             if (_dist < spacing) {
@@ -43,6 +48,7 @@ function kobold_sense(_player, _range) {
         + 0.19 * min(2, ally_count) - (loss_left > 0 ? 0.22 : 0), 0, 1);
     if (courage < 0.46) cautious = true;
     if (courage > 0.57) cautious = false;
+    kobold_coordinate(_player, _range, _taken, _direct);
 }
 
 function kobold_decide(_range) {

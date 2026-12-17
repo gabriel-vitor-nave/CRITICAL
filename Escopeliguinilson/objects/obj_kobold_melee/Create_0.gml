@@ -35,6 +35,7 @@ courage = 0.4;
 cautious = false;
 sense_radius = 440;
 group_radius = 225;
+coordination_radius = 320;
 sense_left = random_range(0, 0.18);
 nearby = ds_list_create();
 ally_count = 0;

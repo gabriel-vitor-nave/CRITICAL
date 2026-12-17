@@ -35,22 +35,13 @@ function kobold_pick_slot(_p, _taken) {
 }
 
 // Called only on perception ticks. Allies further away can regroup but cannot reserve here.
-function kobold_coordinate(_p, _range) {
+function kobold_coordinate(_p, _range, _taken, _direct) {
     if (!pursuing || ally_count == 0 || _range > 390) {
         if (tactic == KoboldMove.Flank) tactic_time = 0;
         kobold_release();
         return;
     }
-    var _taken = 0, _direct = 0;
-    for (var _i = 0; _i < ds_list_size(nearby); _i++) {
-        var _a = nearby[| _i];
-        if (!instance_exists(_a) || _a.hit_points <= 0 || _a.hurt_remaining > 0
-            || point_distance(x, y, _a.x, _a.y) > 320
-            || collision_line(x, y, _a.x, _a.y, obj_collisor, false, true) != noone) continue;
-        if (_a.attacking || _a.press_left > 0) _direct++;
-        if (_a.slot_left > 0 && _a.flank_slot >= 0) _taken |= 1 << _a.flank_slot;
-    }
-    var _ready = pressure_time >= commit_after || (flank_slot >= 0
+    var _ready = press_left > 0 || pressure_time >= commit_after || (flank_slot >= 0
         && point_distance(x, y, goal_x, goal_y) < 26);
     var _capacity = ally_count == 1 && !_ready ? 1 : press_limit;
     if (attack_cooldown <= 0 && _direct < _capacity
