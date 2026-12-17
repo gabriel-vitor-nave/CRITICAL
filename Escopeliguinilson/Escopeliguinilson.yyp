@@ -127,6 +127,7 @@
     {"id":{"name":"scr_damage","path":"scripts/scr_damage/scr_damage.yy",},},
     {"id":{"name":"obj_combat_debug","path":"objects/obj_combat_debug/obj_combat_debug.yy",},},
     {"id":{"name":"scr_kuo_behavior","path":"scripts/scr_kuo_behavior/scr_kuo_behavior.yy",},},
+    {"id":{"name":"scr_kobold_behavior","path":"scripts/scr_kobold_behavior/scr_kobold_behavior.yy",},},
   ],
   "resourceType":"GMProject",
   "resourceVersion":"2.0",

@@ -27,8 +27,11 @@ if (show_ai) {
         draw_text(x - 40, y + 36, _kuo_labels[kuo_state] + " " + string(round(charge_speed)) + " px/s");
     }
     draw_set_color(#A1ECFF);
+    var _roles = ["Aproximar", "Circular", "Observar", "Recuar", "Reagrupar"];
     with (obj_kobold_melee) {
-        draw_text(x - 30, y + 30, attacking ? "Ataque" : (pursuing ? "Alerta" : "Patrulha"));
+        var _role = hurt_remaining > 0 ? "Recuo" : (attacking ? "Ataque" : (pursuing ? _roles[tactic] : "Patrulha"));
+        draw_text(x - 45, y + 36, _role + "  C" + string(round(courage * 100)) + "  A" + string(ally_count));
+        if (pursuing && !attacking && tactic != KoboldMove.Pause) draw_line(x, y, goal_x, goal_y);
     }
 }
 draw_set_color(_prior);
