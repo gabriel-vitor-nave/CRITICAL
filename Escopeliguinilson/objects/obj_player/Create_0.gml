@@ -83,13 +83,14 @@ cast_step = function(_dt, _pressed, _moving) {
         static _angles = [0, 180, 270, 90];
         var _spread = _spec.spread;
         for (var _i = 0; _i < array_length(_spread); _i++) {
-            var _angle = _angles[facing] + _spread[_i];
+            var _shot = _spread[_i];
+            var _angle = _angles[facing] + _shot.offset * (_shot.wild ? choose(-1, 1) : 1);
             // The long trails pass behind the caster without covering the face.
             var _bolt = instance_create_depth(x, y - 6 * player_scale, depth + 1, obj_magic_bolt,
                 { caster: id, missile: _spec });
             _bolt.vx = dcos(_angle);
             _bolt.vy = -dsin(_angle);
-            _bolt.random_bounce = (_angle mod 90 == 0);
+            _bolt.random_bounce = _shot.wild;
             // Trace from the body to the hands so close targets and nearby walls still count.
             if (_bolt.wall_at(_bolt.x, _bolt.y)) _bolt.y = y;
             _bolt.advance_bolt((facing == PlayerFacing.Down ? 6 : 12) * player_scale);

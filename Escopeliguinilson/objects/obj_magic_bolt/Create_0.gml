@@ -64,7 +64,7 @@ advance_bolt = function(_travel) {
             if (_hit_x || !_hit_y) vx = -vx;
             if (_hit_y || !_hit_x) vy = -vy;
 
-            // Straight launches scatter on every bounce. At corners keep both exit signs.
+            // The wild missile scatters on each bounce. Keep both exit signs at a corner.
             if (random_bounce) {
                 var _angle = random_range(20, 60);
                 var _normal = dcos(_angle);

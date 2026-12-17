@@ -263,6 +263,72 @@ switch (test_frame) {
         break;
     case 80:
         verify(instance_number(obj_magic_bolt) == 3 && _p.magic_cooldown > 0, "three missiles and cooldown");
+        with (obj_magic_bolt) instance_destroy();
+        // Cast from the centre of the arena. A target on the aim axis should fit in the gap.
+        var _aims = [0, 180, 270, 90];
+        var _previous = _p.facing;
+        var _wild_sides = 0;
+        for (var _f = 0; _f < 4; _f++) {
+            var _aim = _aims[_f];
+            var _ok = true;
+            repeat (8) {
+                _p.facing = _f;
+                _p.attacking = false;
+                _p.magic_cooldown = 0;
+                var _dummy = instance_create_depth(_p.x + lengthdir_x(150, _aim),
+                    _p.y - 6 * _p.player_scale + lengthdir_y(150, _aim), 100, obj_kuo_toa);
+                _p.cast_step(0.18, true, _f mod 2 == 1);
+                var _seen = 0;
+                _ok = _ok && instance_number(obj_magic_bolt) == 3;
+                for (var _j = 0; _j < instance_number(obj_magic_bolt); _j++) {
+                    var _m = instance_find(obj_magic_bolt, _j);
+                    var _angle = angle_difference(point_direction(0, 0, _m.vx, _m.vy), _aim);
+                    if (_m.random_bounce && abs(abs(_angle) - 54) < 0.01) {
+                        _seen |= 4;
+                        _wild_sides |= (_angle < 0 ? 1 : 2);
+                    } else if (!_m.random_bounce && abs(abs(_angle) - 18) < 0.01) {
+                        _seen |= (_angle < 0 ? 1 : 2);
+                    }
+                    _m.advance_bolt(160);
+                }
+                _ok = _ok && _seen == 7 && _dummy.hit_points == _dummy.max_health;
+                instance_destroy(_dummy);
+                with (obj_magic_bolt) {
+                    repeat (24) {
+                        if (wall_hits > 0) break;
+                        advance_bolt(64);
+                    }
+                    if (wall_hits == 0 || abs(vx) < 0.001 || abs(vy) < 0.001) _ok = false;
+                    instance_destroy();
+                }
+            }
+            verify(_ok, "Peteco misses centre and ricochets, facing " + string(_f));
+        }
+        verify(_wild_sides == 3, "wild missile can veer to either side");
+        // The upper shot misses the aim line, hits the top wall halfway and comes back on target.
+        var _start_x = _p.x, _start_y = _p.y;
+        var _axis_y = 32 + 120 * dtan(18);
+        _p.x = 300;
+        _p.y = _axis_y + 6 * _p.player_scale;
+        _p.facing = PlayerFacing.Right;
+        _p.attacking = false;
+        _p.magic_cooldown = 0;
+        var _fish = instance_create_depth(540, _axis_y, 100, obj_kuo_toa);
+        _p.cast_step(0.18, true, false);
+        var _returned = false;
+        with (obj_magic_bolt) {
+            if (!random_bounce && vy < 0) {
+                advance_bolt(100);
+                _returned = wall_hits == 1 && vy > 0 && _fish.hit_points == _fish.max_health;
+                advance_bolt(120);
+            } else instance_destroy();
+        }
+        verify(_returned && _fish.hit_points < _fish.max_health && instance_number(obj_magic_bolt) == 0,
+            "Peteco hits the aim line on the rebound");
+        instance_destroy(_fish);
+        _p.x = _start_x;
+        _p.y = _start_y;
+        _p.facing = _previous;
         break;
     case 90: global.pressed = [ord("1")]; break;
     case 125:
