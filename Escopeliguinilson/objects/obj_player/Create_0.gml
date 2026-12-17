@@ -30,7 +30,9 @@ image_speed = 1;
 attack_buffer = 0;
 attack_hit_targets = [];
 
-enum PlayerWeapon { Dagger, Magic }
+loadout = combat_loadout();
+next_roll = undefined;
+last_hit = undefined;
 weapon = PlayerWeapon.Dagger;
 requested_weapon = weapon;
 hat_poses = [spr_magic_equip_side, spr_magic_equip_side, spr_magic_equip_down, spr_magic_equip_up];
@@ -61,10 +63,11 @@ hat_step = function(_dt) {
 };
 
 cast_step = function(_dt, _pressed, _moving) {
+    var _spec = loadout[PlayerWeapon.Magic];
     if (!attacking) {
         if (!_pressed || magic_cooldown > 0) return false;
         attacking = true;
-        magic_cooldown = 0.65;
+        magic_cooldown = _spec.cooldown;
         cast_elapsed = 0;
         cast_released = false;
         image_speed = 0;
@@ -75,11 +78,12 @@ cast_step = function(_dt, _pressed, _moving) {
     if (!cast_released && cast_elapsed >= min(3, image_number - 1)) {
         cast_released = true;
         static _angles = [0, 180, 270, 90];
-        static _spread = [-90, -18, 180, 18, 90];
+        var _spread = _spec.spread;
         for (var _i = 0; _i < array_length(_spread); _i++) {
             var _angle = _angles[facing] + _spread[_i];
             // The long trails pass behind the caster without covering the face.
-            var _bolt = instance_create_depth(x, y - 6 * player_scale, depth + 1, obj_magic_bolt);
+            var _bolt = instance_create_depth(x, y - 6 * player_scale, depth + 1, obj_magic_bolt,
+                { caster: id, missile: _spec });
             _bolt.vx = dcos(_angle);
             _bolt.vy = -dsin(_angle);
             _bolt.random_bounce = (_angle mod 90 == 0);
@@ -184,7 +188,7 @@ attack_check_hits = function() {
         array_push(other.attack_hit_targets, id);
         var _push = (x == other.x && y == other.y)
             ? _direction : point_direction(other.x, other.y, x, y);
-        take_hit(irandom_range(1, 4), _push);
+        combat_player_hit(other.id, id, other.loadout[PlayerWeapon.Dagger], _push);
     }
 };
 

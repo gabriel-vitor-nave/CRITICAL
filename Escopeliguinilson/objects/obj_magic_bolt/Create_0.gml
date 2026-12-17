@@ -1,7 +1,7 @@
 // Direction is supplied by the caster. The visible beam follows the route of its tip.
-bolt_speed = 1000;
+bolt_speed = missile.bolt_speed;
 wall_hits = 0;
-wall_limit = 4;
+wall_limit = missile.wall_limit;
 random_bounce = false;
 beam_cells = 64;
 fade_cells = 40;
@@ -25,12 +25,11 @@ spark = function(_final) {
     // Only the visual trace lingers. The bolt and its collision end immediately.
     _fx.afterglow = { xs: trail_x, ys: trail_y, count: trail_count, head: trail_head, size: cell };
 
-    // Each enemy in the small burst rolls its own D4, once per bolt.
     with (obj_enemy) {
-        if (hit_points <= 0 || sqr(x - other.x) + sqr(y - other.y) > sqr(40)) continue;
+        if (hit_points <= 0 || sqr(x - other.x) + sqr(y - other.y) > sqr(other.missile.blast_radius)) continue;
         if (collision_line(other.x, other.y, x, y, obj_collisor, false, true) != noone) continue;
         var _push = point_direction(other.x, other.y, x, y);
-        take_hit(irandom_range(1, 4), _push, 0.65);
+        combat_player_hit(other.caster, id, other.missile, _push, other.missile.push_scale);
     }
 };
 

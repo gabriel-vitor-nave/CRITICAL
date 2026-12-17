@@ -34,7 +34,8 @@ hurt_push_y = 0;
 hurt_at_wall = false;
 
 hurt_distance = 0;
-take_hit = function(_damage, _direction, _push_scale = 1) {
+take_hit = function(_hit, _direction, _push_scale = 1) {
+    var _damage = _hit.damage;
     if (hit_points <= 0 || _damage <= 0) {
         return;
     }
