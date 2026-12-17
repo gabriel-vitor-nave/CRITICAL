@@ -1,4 +1,6 @@
-# CRITICAL — documentação detalhada do estado atual
+# CRITICAL — retrato anterior à Combat Foundation 0.1
+
+> Este levantamento descreve o checkpoint `27219fa`. As regras atuais de dano, direção, geração de inimigos e IA estão no [guia da Combat Foundation](COMBAT_FOUNDATION.md).
 
 ## 1. Visão geral
 
