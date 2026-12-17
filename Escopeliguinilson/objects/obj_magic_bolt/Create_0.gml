@@ -23,6 +23,7 @@ spark = function(_final) {
     _fx.image_speed = _final ? 1 : 1.6;
     if (!_final) return;
     // Only the visual trace lingers. The bolt and its collision end immediately.
+    _fx.blast_radius = missile.blast_radius;
     _fx.afterglow = { xs: trail_x, ys: trail_y, count: trail_count, head: trail_head, size: cell };
 
     with (obj_enemy) {

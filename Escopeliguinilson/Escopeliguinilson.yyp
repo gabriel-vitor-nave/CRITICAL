@@ -124,6 +124,7 @@
     {"id":{"name":"scr_dice","path":"scripts/scr_dice/scr_dice.yy",},},
     {"id":{"name":"scr_weapons","path":"scripts/scr_weapons/scr_weapons.yy",},},
     {"id":{"name":"scr_damage","path":"scripts/scr_damage/scr_damage.yy",},},
+    {"id":{"name":"obj_combat_debug","path":"objects/obj_combat_debug/obj_combat_debug.yy",},},
   ],
   "resourceType":"GMProject",
   "resourceVersion":"2.0",

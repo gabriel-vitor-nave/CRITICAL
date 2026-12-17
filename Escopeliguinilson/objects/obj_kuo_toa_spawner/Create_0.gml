@@ -7,11 +7,9 @@ spawn_warning = 0.25;
 kobold_chance = 0.40;
 spawn_scale = 4;
 kobold_scale = 4;
-spawn_kind = obj_kuo_toa;
-pending_scale = spawn_scale;
-spawn_pending = false;
-spawn_x = 0;
-spawn_y = 0;
+spawn_pending = undefined;
+spawn_paused = false;
+enemy_limit = 0; // Zero keeps the normal generator uncapped.
 
 if (!variable_global_exists("kuo_spawn_seeded")) {
     randomize();
@@ -45,6 +43,36 @@ spawn_position_clear = function(_x, _y) {
     var _top = _y - spawn_top;
     var _right = _x + spawn_right - 1;
     var _bottom = _y + spawn_bottom - 1;
-    return collision_rectangle(_left, _top, _right, _bottom, obj_collisor, false, true) == noone
+    return _left >= 0 && _top >= 0 && _right < room_width && _bottom < room_height
+        && collision_rectangle(_left, _top, _right, _bottom, obj_collisor, false, true) == noone
         && collision_rectangle(_left, _top, _right, _bottom, obj_enemy, false, true) == noone;
+};
+
+spawn_available = function() {
+    return enemy_limit <= 0 || instance_number(obj_enemy) < enemy_limit;
+};
+
+spawn_find = function(_kind) {
+    if (!spawn_available()) return undefined;
+    var _max_x = room_width - spawn_right;
+    var _max_y = room_height - spawn_bottom;
+    if (_max_x < spawn_left || _max_y < spawn_top) return undefined;
+    repeat (48) {
+        var _x = irandom_range(spawn_left, _max_x);
+        var _y = irandom_range(spawn_top, _max_y);
+        if (spawn_position_clear(_x, _y)) {
+            return { px: _x, py: _y, kind: _kind,
+                scale: _kind == obj_kobold_melee ? kobold_scale : spawn_scale };
+        }
+    }
+    return undefined;
+};
+
+// Both manual and delayed spawns validate the actual creation frame.
+spawn_commit = function(_spot) {
+    if (is_undefined(_spot) || !spawn_available() || !spawn_position_clear(_spot.px, _spot.py)) return false;
+    var _enemy = instance_create_layer(_spot.px, _spot.py, layer, _spot.kind);
+    _enemy.image_xscale = _spot.scale;
+    _enemy.image_yscale = _spot.scale;
+    return true;
 };

@@ -33,6 +33,7 @@ attack_hit_targets = [];
 loadout = combat_loadout();
 next_roll = undefined;
 last_hit = undefined;
+debug_invulnerable = false;
 weapon = PlayerWeapon.Dagger;
 requested_weapon = weapon;
 hat_poses = [spr_magic_equip_side, spr_magic_equip_side, spr_magic_equip_down, spr_magic_equip_up];
@@ -127,12 +128,10 @@ draw_magic_hat = function(_x, _y, _sx, _sy, _angle) {
         round(_y - dcos(_angle) * _rise), _sx, _sy, _angle, c_white, image_alpha);
 };
 
-attack_check_hits = function() {
+melee_bounds = function() {
     var _frame = floor(image_index);
     var _side = facing == PlayerFacing.Right || facing == PlayerFacing.Left;
-    if (_frame < 1 || _frame > (_side ? 5 : 4)) {
-        return;
-    }
+    if (_frame < 1 || _frame > (_side ? 5 : 4)) return undefined;
 
     var _scale_x = abs(image_xscale);
     var _scale_y = abs(image_yscale);
@@ -161,6 +160,14 @@ attack_check_hits = function() {
         _direction = _up ? 90 : 270;
     }
 
+    return { x1: _left, x2: _right, y1: _top, y2: _bottom, angle: _direction };
+};
+
+attack_check_hits = function() {
+    var _box = melee_bounds();
+    if (is_undefined(_box)) return;
+    var _left = _box.x1, _right = _box.x2, _top = _box.y1, _bottom = _box.y2;
+    var _direction = _box.angle;
     var _forward_x = lengthdir_x(1, _direction);
     var _forward_y = lengthdir_y(1, _direction);
     with (obj_enemy) {
@@ -240,7 +247,7 @@ heart_drain_remaining = array_create(max_hearts, 0);
 defeat_remaining = 0;
 
 take_enemy_hit = function(_direction) {
-    if (hearts <= 0 || hurt_immunity > 0 || hurt_remaining > 0) {
+    if (debug_invulnerable || hearts <= 0 || hurt_immunity > 0 || hurt_remaining > 0) {
         return;
     }
 
