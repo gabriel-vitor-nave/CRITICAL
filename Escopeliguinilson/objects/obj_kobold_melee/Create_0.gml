@@ -29,8 +29,30 @@ patrol_wait = 0;
 patrol_x = x;
 patrol_y = y;
 // Stable traits for this kobold. New decisions are made on a timer, never every step.
-enum KoboldMove { Approach, Circle, Pause, Retreat }
+enum KoboldMove { Approach, Circle, Pause, Retreat, Regroup, Flank }
 boldness = random(1);
+courage = 0.4;
+cautious = false;
+sense_radius = 440;
+group_radius = 225;
+coordination_radius = 320;
+sense_left = random_range(0, 0.18);
+nearby = ds_list_create();
+ally_count = 0;
+companion = noone;
+loss_left = 0;
+pressure_time = 0;
+commit_after = random_range(1.65, 2.35);
+goal_x = x;
+goal_y = y;
+flank_slot = -1;
+slot_left = 0;
+flank_radius = 118;
+press_left = 0;
+press_limit = 2;
+separation_x = 0;
+separation_y = 0;
+spacing = 58;
 chase_speed = random_range(200, 280);
 patrol_speed = random_range(68, 119);
 alert_range = random_range(98, 150);
@@ -40,31 +62,6 @@ tactic_time = random_range(0.05, 0.55);
 circle_side = choose(-1, 1);
 bar_height_offset = 10;
 up_lift = [0, 3, 12, 11, 7, 2, 0, 0];
-
-choose_tactic = function(_range) {
-    // Always close in again after a diversion, so cautious enemies still engage.
-    if (tactic != KoboldMove.Approach || _range > 390) {
-        tactic = KoboldMove.Approach;
-        tactic_time = random_range(0.65, 1.25);
-        return;
-    }
-
-    var _roll = random(1);
-    circle_side = choose(-1, 1);
-    if (_range < 120 && _roll < 0.36 - 0.21 * boldness) {
-        tactic = KoboldMove.Retreat;
-        tactic_time = random_range(0.22, 0.48);
-    } else if (_roll < 0.77 - 0.30 * boldness) {
-        tactic = KoboldMove.Circle;
-        tactic_time = random_range(0.35, 0.85);
-    } else if (_roll < 0.92 - 0.26 * boldness) {
-        tactic = KoboldMove.Pause;
-        tactic_time = random_range(0.17, 0.48);
-    } else {
-        tactic = KoboldMove.Approach;
-        tactic_time = random_range(0.55, 1.05);
-    }
-};
 
 play_pose = function(_sprite) {
     if (sprite_index != _sprite) {
@@ -77,6 +74,11 @@ play_pose = function(_sprite) {
 walk_toward = function(_tx, _ty, _distance) {
     var _dx = _tx - x;
     var _dy = _ty - y;
+    // Blend separation into the intended direction, keeping the original speed cap.
+    var _weight = min(spacing, point_distance(0, 0, _dx, _dy));
+    if (tactic == KoboldMove.Approach) _weight *= 0.38;
+    _dx += separation_x * _weight;
+    _dy += separation_y * _weight;
     var _len = point_distance(0, 0, _dx, _dy);
     if (_len < 0.01) return false;
     var _travel = min(_distance, _len);

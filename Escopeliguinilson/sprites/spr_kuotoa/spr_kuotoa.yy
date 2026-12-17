@@ -25,8 +25,8 @@
   "nineSlice":null,
   "origin":0,
   "parent":{
-    "name":"Sprites",
-    "path":"folders/Sprites.yy",
+    "name":"Kuo-toa",
+    "path":"folders/Sprites/Kuo-toa.yy",
   },
   "preMultiplyAlpha":false,
   "resourceType":"GMSprite",

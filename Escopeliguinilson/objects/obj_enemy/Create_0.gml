@@ -33,15 +33,23 @@ hurt_push_x = 0;
 hurt_push_y = 0;
 hurt_at_wall = false;
 
+recent_popup = noone;
 hurt_distance = 0;
-take_hit = function(_damage, _direction, _push_scale = 1) {
+take_hit = function(_hit, _direction, _push_scale = 1) {
+    var _damage = _hit.damage;
     if (hit_points <= 0 || _damage <= 0) {
         return;
     }
 
     var _popup = instance_create_depth(x, y - bar_height_offset * abs(image_yscale), -100, obj_damage_number);
     _popup.amount = _damage;
-    if (_push_scale > 1) {
+    _popup.is_critical = _hit.critical;
+    // Spread near-simultaneous impacts on this target without a global popup search.
+    if (instance_exists(recent_popup) && recent_popup.age < 0.18) {
+        _popup.lane = (recent_popup.lane + 1) mod 5;
+    }
+    recent_popup = _popup;
+    if (_hit.critical || _push_scale > 1) {
         _popup.impact_y = y;
         _popup.impact_angle = _direction;
     }

@@ -11,8 +11,8 @@
   "name":"obj_damage_number",
   "overriddenProperties":[],
   "parent":{
-    "name":"Objects",
-    "path":"folders/Objects.yy",
+    "name":"ui",
+    "path":"folders/Objects/ui.yy",
   },
   "parentObjectId":null,
   "persistent":false,
@@ -32,7 +32,10 @@
   "resourceType":"GMObject",
   "resourceVersion":"2.0",
   "solid":false,
-  "spriteId":{"name":"spr_pixel_damage","path":"sprites/spr_pixel_damage/spr_pixel_damage.yy"},
+  "spriteId":{
+    "name":"spr_pixel_damage",
+    "path":"sprites/spr_pixel_damage/spr_pixel_damage.yy",
+  },
   "spriteMaskId":null,
   "visible":true,
 }

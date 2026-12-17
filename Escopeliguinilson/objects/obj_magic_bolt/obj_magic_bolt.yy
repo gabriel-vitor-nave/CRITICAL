@@ -10,8 +10,8 @@
   "name":"obj_magic_bolt",
   "overriddenProperties":[],
   "parent":{
-    "name":"Objects",
-    "path":"folders/Objects.yy",
+    "name":"efeitos",
+    "path":"folders/Objects/efeitos.yy",
   },
   "parentObjectId":null,
   "persistent":false,
