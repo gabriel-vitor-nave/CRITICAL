@@ -13,6 +13,8 @@ enum PlayerFacing {
 }
 
 facing = PlayerFacing.Right;
+input_tick = 0;
+press_order = [0, 0, 0, 0];
 var _side = { idle: spr_player_idle, run: spr_player_run,
     attack: spr_player_attack, turn: spr_player_turn, vertical: false };
 facing_sprites = [
@@ -133,6 +135,7 @@ melee_bounds = function() {
     var _side = facing == PlayerFacing.Right || facing == PlayerFacing.Left;
     if (_frame < 1 || _frame > (_side ? 5 : 4)) return undefined;
 
+    var _spec = loadout[PlayerWeapon.Dagger];
     var _scale_x = abs(image_xscale);
     var _scale_y = abs(image_yscale);
     var _left;
@@ -143,20 +146,22 @@ melee_bounds = function() {
 
     if (_side) {
         var _forward = facing == PlayerFacing.Right ? 1 : -1;
-        var _reach = _frame >= 4 ? 17 : 13;
-        var _inside = x + _forward * 4 * _scale_x;
+        var _arc = _spec.side;
+        var _reach = _frame >= 4 ? _arc.extended : _arc.reach;
+        var _inside = x + _forward * _arc.start * _scale_x;
         var _tip = x + _forward * _reach * _scale_x;
         _left = min(_inside, _tip);
         _right = max(_inside, _tip);
-        _top = y - 7 * _scale_y;
-        _bottom = y - 2 * _scale_y;
+        _top = y + (_arc.centre_y - _arc.half_width) * _scale_y;
+        _bottom = y + (_arc.centre_y + _arc.half_width) * _scale_y;
         _direction = _forward == 1 ? 0 : 180;
     } else {
         var _up = facing == PlayerFacing.Up;
-        _left = x - 6 * _scale_x;
-        _right = x + 6 * _scale_x;
-        _top = y - (_up ? 18 : 3) * _scale_y;
-        _bottom = y + (_up ? -3 : 7) * _scale_y;
+        var _v = _spec.vertical;
+        _left = x - _v.half_width * _scale_x;
+        _right = x + _v.half_width * _scale_x;
+        _top = y + (_up ? -_v.up_end : _v.down_start) * _scale_y;
+        _bottom = y + (_up ? -_v.up_start : _v.down_end) * _scale_y;
         _direction = _up ? 90 : 270;
     }
 
@@ -188,7 +193,8 @@ attack_check_hits = function() {
 
         var _contact_x = clamp(other.x, _contact_left, _contact_right);
         var _contact_y = clamp(other.y - 4 * abs(other.image_yscale), _contact_top, _contact_bottom);
-        if (collision_line(other.x, other.y, _contact_x, _contact_y, obj_collisor, false, true) != noone) {
+        if (collision_line(other.x, other.y, x, y, obj_collisor, false, true) != noone
+            || collision_line(other.x, other.y, _contact_x, _contact_y, obj_collisor, false, true) != noone) {
             continue;
         }
 

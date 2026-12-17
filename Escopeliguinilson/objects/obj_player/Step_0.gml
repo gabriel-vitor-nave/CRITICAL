@@ -11,9 +11,17 @@ var _origin_y = sprite_get_yoffset(spr_player_idle);
 var _top_edge = min(_origin_y * _scale_y, room_height * 0.5);
 var _bottom_edge = room_height - min((sprite_get_height(spr_player_idle) - _origin_y) * _scale_y, room_height * 0.5);
 
+// Remember taps during locked poses too. Opposing keys cancel only their own axis.
+input_tick++;
+if (keyboard_check_pressed(vk_left) || keyboard_check_pressed(ord("A"))) press_order[PlayerFacing.Left] = input_tick;
+if (keyboard_check_pressed(vk_right) || keyboard_check_pressed(ord("D"))) press_order[PlayerFacing.Right] = input_tick;
+if (keyboard_check_pressed(vk_up) || keyboard_check_pressed(ord("W"))) press_order[PlayerFacing.Up] = input_tick;
+if (keyboard_check_pressed(vk_down) || keyboard_check_pressed(ord("S"))) press_order[PlayerFacing.Down] = input_tick;
+
 // Queue a slot change until the active attack ends.
 if (keyboard_check_pressed(ord("1")) || keyboard_check_pressed(vk_numpad1)) requested_weapon = PlayerWeapon.Dagger;
 if (keyboard_check_pressed(ord("2")) || keyboard_check_pressed(vk_numpad2)) requested_weapon = PlayerWeapon.Magic;
+if (requested_weapon != weapon) attack_buffer = 0;
 magic_cooldown = max(0, magic_cooldown - _dt);
 heart_time += _dt;
 for (var _i = array_length(foot_dust) - 1; _i >= 0; _i--) {
@@ -92,13 +100,12 @@ var _input_length = sqrt(_axis_x * _axis_x + _axis_y * _axis_y);
 var _stop_now = _input_length == 0 && (_cancel_x || _cancel_y);
 var _previous_facing = facing;
 var _previous_sprites = facing_sprites[_previous_facing];
-// Vertical input chooses the sprite on diagonals. A stab keeps its initial facing.
-if (!attacking) {
-    if (_axis_y != 0) {
-        facing = _axis_y < 0 ? PlayerFacing.Up : PlayerFacing.Down;
-    } else if (_axis_x != 0) {
-        facing = _axis_x < 0 ? PlayerFacing.Left : PlayerFacing.Right;
-    }
+// Only simultaneous presses tie, preserving the old vertical tie-break.
+if (!attacking && _input_length > 0) {
+    var _horizontal = _axis_x < 0 ? PlayerFacing.Left : PlayerFacing.Right;
+    var _vertical = _axis_y < 0 ? PlayerFacing.Up : PlayerFacing.Down;
+    facing = _axis_y != 0 && (_axis_x == 0 || press_order[_vertical] >= press_order[_horizontal])
+        ? _vertical : _horizontal;
 }
 var _sprites = facing_sprites[facing];
 image_xscale = facing == PlayerFacing.Left ? -player_scale : player_scale;
@@ -173,7 +180,7 @@ if (weapon == PlayerWeapon.Dagger) {
     // A tap at the end of a stab can start the next one without a neutral frame.
     attack_buffer = max(0, attack_buffer - _dt_ms);
     if (_pressed && requested_weapon == weapon) {
-        attack_buffer = 70;
+        attack_buffer = loadout[PlayerWeapon.Dagger].buffer_ms;
     }
     if (!attacking && attack_buffer > 0) {
         attacking = true;
