@@ -33,10 +33,7 @@ var _lines = [
     "V  Ajustes do Kuo-toa"
 ];
 if (tune_open) {
-    var _cfg = _s.kuo_tuning;
-    var _field = tune_fields[tune_index];
-    array_push(_lines, _field[1] + "   " + string_format(_cfg[$ _field[0]], 0, 3));
-    array_push(_lines, "U/I selecionar     O/P ajustar");
+    array_push(_lines, "O/P velocidade   " + string(_s.kuo_tuning.normal_speed) + " px/s");
 }
 if (notice_time > 0) array_push(_lines, notice);
 var _x = display_get_gui_width() - 380;

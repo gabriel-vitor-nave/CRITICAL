@@ -142,7 +142,7 @@ switch (test_frame) {
     case 3:
         verify(_d.panel_open && _d.show_boxes && _d.show_ai && _p.debug_invulnerable
             && _s.spawn_paused && instance_number(obj_kobold_melee) == 1 && instance_number(obj_kuo_toa) == 1, "manual mixed pair");
-        verify(_d.tune_open && obj_kuo_toa.charge_speed == 290, "live Kuo tuning");
+        verify(_d.tune_open && obj_kuo_toa.kuo_config.normal_speed == 290, "live Kuo tuning");
         _p.image_index = 2;
         _p.attack_check_hits();
         verify(!is_undefined(_p.next_roll) && is_undefined(_p.last_hit), "miss preserves forced roll");
@@ -162,10 +162,8 @@ switch (test_frame) {
             var _row = _views[_j];
             _fish.bite_remaining = 0;
             _fish.charge_set_velocity(_row[0], _row[1]);
-            _fish.state_left = 0.1;
-            _fish.charge_pose(true);
+            _fish.charge_pose(false);
             var _idle = _fish.sprite_index == _row[2];
-            _fish.state_left = 1;
             _fish.charge_pose(true);
             var _run = _fish.sprite_index == _row[3];
             _fish.kuo_contact();
@@ -264,7 +262,7 @@ switch (test_frame) {
         global.pressed = [ord("X")];
         break;
     case 80:
-        verify(instance_number(obj_magic_bolt) == 5 && _p.magic_cooldown > 0, "five missiles and cooldown");
+        verify(instance_number(obj_magic_bolt) == 3 && _p.magic_cooldown > 0, "three missiles and cooldown");
         break;
     case 90: global.pressed = [ord("1")]; break;
     case 125:
@@ -274,12 +272,11 @@ switch (test_frame) {
         _s.spawn_paused = true;
         fish = instance_create_depth(290, 310, 100, obj_kuo_toa);
         corner = instance_create_depth(110, 100, 100, obj_kuo_toa);
-        verify(fish.state_left >= 2 && fish.state_left <= 5 && fish.state_left != corner.state_left, "independent clocks");
-        fish.state_left = 0.10;
-        corner.state_left = 0.05;
         corner.charge_started = true;
         corner.charge_set_velocity(-dcos(45), -dsin(45));
-        seen_states = 0;
+        last_x = corner.x;
+        last_y = corner.y;
+        steady = true;
         correct_bounce = true;
         straight = true;
         solo = instance_create_depth(360, 327, 100, obj_kobold_melee);
@@ -325,27 +322,34 @@ switch (test_frame) {
 }
 if (test_frame > 125 && test_frame < 375) {
     if (solo.attacking) solo_attack = true;
-    seen_states |= 1 << corner.kuo_state;
+    // A wall can shorten net displacement, but never increase the distance travelled.
+    var _travel = point_distance(last_x, last_y, corner.x, corner.y);
+    var _expected = 280 * 0.016667;
+    if (_travel > _expected + 0.001 || corner.kuo_config.normal_speed != 280 || corner.image_speed != 1) steady = false;
+    last_x = corner.x;
+    last_y = corner.y;
     with (corner) {
         if (place_meeting(x, y, obj_collisor) || abs(abs(charge_x) - dcos(45)) > 0.001
-            || abs(abs(charge_y) - dsin(45)) > 0.001 || charge_speed < 279.99) other.correct_bounce = false;
+            || abs(abs(charge_y) - dsin(45)) > 0.001) other.correct_bounce = false;
     }
     if (test_frame == 126) {
         vx_initial = fish.charge_x;
         vy_initial = fish.charge_y;
-        verify(fish.charge_speed == 280 && fish.x > 290, "moving anticipation");
+        verify(abs(point_distance(290, 310, fish.x, fish.y) - _expected) < 0.001, "normal speed on spawn");
     }
     if (test_frame <= 149 && (fish.charge_x != vx_initial || fish.charge_y != vy_initial)) straight = false;
     if (test_frame == 149) {
-        verify(straight && fish.kuo_state == KuoState.Burst && fish.charge_speed >= 480
-            && fish.charge_speed <= 600 && array_length(fish.speed_trail) > 0, "straight burst with trail");
+        verify(straight && abs(point_distance(290, 310, fish.x, fish.y) - 24 * _expected) < 0.01, "straight constant motion");
         verify(corner.charge_x > 0 && corner.charge_y > 0, "corner reflection");
         combat_player_hit(_p, fish, _p.loadout[0], 180);
     }
-    if (test_frame == 151) verify(fish.kuo_state == KuoState.Normal && fish.state_left >= 2
-        && fish.hurt_remaining > 0 && !array_length(fish.speed_trail), "burst interruption");
-    if (test_frame == 210) verify(fish.charge_speed == 280 && fish.kuo_state == KuoState.Normal, "normal after recoil");
-    if (test_frame == 240) verify(seen_states == 15 && correct_bounce && corner.charge_speed == 280, "speed cycle and walls");
+    if (test_frame == 151) verify(fish.hurt_remaining > 0 && fish.image_speed == 0, "hit recoil");
+    if (test_frame == 209) {
+        before_x = fish.x;
+        before_y = fish.y;
+    }
+    if (test_frame == 210) verify(abs(point_distance(before_x, before_y, fish.x, fish.y) - _expected) < 0.001, "normal speed after recoil");
+    if (test_frame == 374) verify(steady && correct_bounce, "constant speed across reflections");
 }
 if (test_frame > 375 && test_frame < 600) {
     var _active = 0;

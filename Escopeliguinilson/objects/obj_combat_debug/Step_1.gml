@@ -35,23 +35,12 @@ if (keyboard_check_pressed(ord("L"))) _p.next_roll = { d20: 20, values: [1, 1] }
 if (keyboard_check_pressed(ord("M"))) _p.next_roll = { d20: 20, values: [4, 4] };
 if (keyboard_check_pressed(ord("V"))) tune_open = !tune_open;
 if (tune_open) {
-    var _count = array_length(tune_fields);
-    var _select = keyboard_check_pressed(ord("I")) - keyboard_check_pressed(ord("U"));
-    tune_index = (tune_index + _select + _count) mod _count;
     var _delta = keyboard_check_pressed(ord("P")) - keyboard_check_pressed(ord("O"));
-    if (_delta != 0) tune_kuo(_s.kuo_tuning, _delta);
+    if (_delta != 0) _s.kuo_tuning.normal_speed = clamp(_s.kuo_tuning.normal_speed + _delta * 10, 80, 400);
 }
 if (keyboard_check_pressed(vk_f10)) {
     tune_open = false;
-    tune_index = 0;
-    if (tune_changed) {
-        _s.kuo_tuning = kuo_defaults();
-        with (obj_kuo_toa) {
-            kuo_config = _s.kuo_tuning;
-            kuo_normal();
-        }
-        tune_changed = false;
-    }
+    _s.kuo_tuning.normal_speed = kuo_defaults().normal_speed;
     show_ai = false;
     show_boxes = false;
     _p.debug_invulnerable = false;

@@ -1,15 +1,10 @@
-if (hurt_remaining > 0 && !knocked) {
-    knocked = true;
-    speed_trail = [];
-    trail_left = 0;
-    kuo_normal();
+if (hurt_remaining > 0) {
     bite_remaining = 0;
     charge_pose(false);
     image_speed = 0;
 }
 var _dt = enemy_recover(min(delta_time * 0.000001, 0.05));
 if (_dt <= 0) exit;
-knocked = false;
 bite_remaining = max(0, bite_remaining - _dt);
 if (!charge_started) {
     var _target = instance_find(obj_player, 0);
@@ -18,9 +13,7 @@ if (!charge_started) {
     charge_started = true;
 }
 
-kuo_speed_step(_dt);
-kuo_trail_step(_dt);
-var _distance = charge_speed * _dt;
+var _distance = kuo_config.normal_speed * _dt;
 if (_distance <= 0) {
     charge_pose(false);
     exit;

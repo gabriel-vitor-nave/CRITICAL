@@ -3,7 +3,7 @@ event_inherited();
 image_xscale = 4;
 image_yscale = 4;
 
-// Spawns share the room's tuning, but never timers, heading, samples or speed rolls.
+// Spawns share the room's speed setting but keep their own heading.
 if (!variable_instance_exists(id, "kuo_config")) kuo_config = kuo_defaults();
 charge_started = false;
 charge_heading = 0;
@@ -39,21 +39,14 @@ charge_set_velocity = function(_dx, _dy, _wall_x = false, _wall_y = false) {
 
 charge_pose = function(_moving) {
     var _biting = bite_remaining > 0;
-    var _cue = !_biting && _moving && kuo_state == KuoState.Normal && state_left < kuo_config.cue_time;
-    var _running = _moving && !_cue && !_biting;
+    var _running = _moving && !_biting;
     var _next = _biting ? bite_pose : poses[charge_view][_running ? 1 : 0];
     charge_facing = _biting ? bite_facing : (charge_view == 0 && charge_x < 0 ? -1 : 1);
     if (sprite_index != _next) {
         sprite_index = _next;
         image_index = 0;
     }
-    // The idle blink marks the speed change while the body keeps moving.
-    if (_cue) {
-        image_speed = 0;
-        image_index = min(image_number - 1, floor((1 - state_left / kuo_config.cue_time) * image_number));
-    } else {
-        image_speed = _running ? charge_speed / kuo_config.normal_speed : 1;
-    }
+    image_speed = 1;
 };
 
 // A flat surface flips only its normal component. Speed is independent of heading.
@@ -71,11 +64,6 @@ charge_bounce = function(_part) {
     charge_set_velocity(_dx, _dy, _wall_x, _wall_y);
     return true;
 };
-
-speed_trail = [];
-trail_left = 0;
-knocked = false;
-kuo_normal();
 
 kuo_contact = function() {
     var _body_x = 4 * abs(image_xscale);

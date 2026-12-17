@@ -21,10 +21,10 @@ if (show_boxes) {
 }
 if (show_ai) {
     draw_set_color(#FFEB94);
-    var _kuo_labels = ["Normal", "Acelerando", "Disparada", "Desacelerando"];
     with (obj_kuo_toa) {
         draw_line(x, y, x + charge_x * 70, y + charge_y * 70);
-        draw_text(x - 40, y + 36, _kuo_labels[kuo_state] + " " + string(round(charge_speed)) + " px/s");
+        var _action = bite_remaining > 0 ? "Mordida" : "Normal";
+        draw_text(x - 40, y + 36, hurt_remaining > 0 ? "Recuo" : _action + " " + string(kuo_config.normal_speed) + " px/s");
     }
     draw_set_color(#A1ECFF);
     var _roles = ["Aproximar", "Circular", "Observar", "Recuar", "Reagrupar", "Flanco"];
