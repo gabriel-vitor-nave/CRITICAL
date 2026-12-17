@@ -10,6 +10,7 @@ trail_y = array_create(beam_cells + fade_cells, 0);
 trail_count = 0;
 trail_head = -1;
 cell = 3;
+candidates = [];
 
 wall_at = function(_x, _y) {
     return _x < 0 || _y < 0 || _x >= room_width || _y >= room_height
@@ -35,6 +36,14 @@ spark = function(_final) {
 };
 
 advance_bolt = function(_travel) {
+    // Even after a bounce, the tip cannot travel farther than this step's path length.
+    // Reuse the array and test only reachable bodies in the inner pixel loop.
+    var _count = 0;
+    with (obj_enemy) {
+        if (hit_points > 0 && sqr(x - other.x) + sqr(y - other.y) <= sqr(_travel + 5 * abs(image_xscale) + 2)) {
+            other.candidates[_count++] = id;
+        }
+    }
     // Sample at room-pixel intervals so the tip cannot skip a thin obstacle.
     var _steps = max(1, ceil(_travel));
     var _step = _travel / _steps;
@@ -84,19 +93,14 @@ advance_bolt = function(_travel) {
             trail_count = min(trail_count + 1, array_length(trail_x));
         }
 
-        var _touch = false;
-        with (obj_enemy) {
-            if (hit_points <= 0) continue;
-            if (sqr(x - other.x) + sqr(y - other.y) <= sqr(5 * abs(image_xscale) + 2)
-                && collision_line(other.x, other.y, x, y, obj_collisor, false, true) == noone) {
-                _touch = true;
-                break;
+        for (var _i = 0; _i < _count; _i++) {
+            var _enemy = candidates[_i];
+            if (sqr(x - _enemy.x) + sqr(y - _enemy.y) <= sqr(5 * abs(_enemy.image_xscale) + 2)
+                && collision_line(x, y, _enemy.x, _enemy.y, obj_collisor, false, true) == noone) {
+                spark(true);
+                instance_destroy();
+                return;
             }
-        }
-        if (_touch) {
-            spark(true);
-            instance_destroy();
-            return;
         }
     }
 };
