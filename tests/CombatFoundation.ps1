@@ -117,11 +117,12 @@ switch (test_frame) {
         global.pressed = [vk_f1];
         break;
     case 2:
-        global.pressed = [vk_f2, vk_f3, vk_f4, vk_f5, vk_f7, vk_f8, ord("M")];
+        global.pressed = [vk_f2, vk_f3, vk_f4, vk_f5, vk_f7, vk_f8, ord("M"), ord("V"), ord("P")];
         break;
     case 3:
         verify(_d.panel_open && _d.show_boxes && _d.show_ai && _p.debug_invulnerable
             && _s.spawn_paused && instance_number(obj_enemy) == 2, "sandbox and manual spawn");
+        verify(_d.tune_open && obj_kuo_toa.charge_speed == 290, "live Kuo tuning");
         _p.image_index = 2;
         _p.attack_check_hits();
         verify(!is_undefined(_p.next_roll) && is_undefined(_p.last_hit), "miss preserves forced roll");
@@ -131,7 +132,7 @@ switch (test_frame) {
         break;
     case 4:
         verify(!_p.debug_invulnerable && !_s.spawn_paused && is_undefined(_p.last_hit)
-            && !instance_number(obj_enemy), "clear and reset");
+            && !instance_number(obj_enemy) && _s.kuo_tuning.normal_speed == 280, "clear and reset");
         var _points = [[55,-60], [-55,-60], [50,42], [50,-65]];
         for (var _j = 0; _j < 4; _j++) {
             _p.facing = _j;
@@ -222,8 +223,15 @@ switch (test_frame) {
         _p.debug_invulnerable = true;
         _s.spawn_paused = true;
         fish = instance_create_depth(290, 310, 100, obj_kuo_toa);
-        fish.state_left = 0;
-        fish.turn_left = 0;
+        corner = instance_create_depth(110, 100, 100, obj_kuo_toa);
+        verify(fish.state_left >= 2 && fish.state_left <= 5 && fish.state_left != corner.state_left, "independent clocks");
+        fish.state_left = 0.10;
+        corner.state_left = 0.05;
+        corner.charge_started = true;
+        corner.charge_set_velocity(-dcos(45), -dsin(45));
+        seen_states = 0;
+        correct_bounce = true;
+        straight = true;
         solo = instance_create_depth(360, 327, 100, obj_kobold_melee);
         var _ally = instance_create_depth(110, 325, 100, obj_kobold_melee);
         with (solo) {
@@ -267,13 +275,27 @@ switch (test_frame) {
 }
 if (test_frame > 125 && test_frame < 375) {
     if (solo.attacking) solo_attack = true;
-    if (test_frame == 126) verify(fish.kuo_state == KuoState.Windup, "windup");
+    seen_states |= 1 << corner.kuo_state;
+    with (corner) {
+        if (place_meeting(x, y, obj_collisor) || abs(abs(charge_x) - dcos(45)) > 0.001
+            || abs(abs(charge_y) - dsin(45)) > 0.001 || charge_speed < 279.99) other.correct_bounce = false;
+    }
+    if (test_frame == 126) {
+        vx_initial = fish.charge_x;
+        vy_initial = fish.charge_y;
+        verify(fish.charge_speed == 280 && fish.x > 290, "moving anticipation");
+    }
+    if (test_frame <= 149 && (fish.charge_x != vx_initial || fish.charge_y != vy_initial)) straight = false;
     if (test_frame == 149) {
-        verify(fish.kuo_state == KuoState.Burst, "committed charge");
+        verify(straight && fish.kuo_state == KuoState.Burst && fish.charge_speed >= 480
+            && fish.charge_speed <= 600 && array_length(fish.speed_trail) > 0, "straight burst with trail");
+        verify(corner.charge_x > 0 && corner.charge_y > 0, "corner reflection");
         combat_player_hit(_p, fish, _p.loadout[0], 180);
     }
-    if (test_frame == 151) verify(fish.kuo_state == KuoState.Recover, "charge interruption");
-    if (test_frame == 220) verify(fish.kuo_state == KuoState.Wander, "back to wander");
+    if (test_frame == 151) verify(fish.kuo_state == KuoState.Normal && fish.state_left >= 2
+        && fish.hurt_remaining > 0 && !array_length(fish.speed_trail), "burst interruption");
+    if (test_frame == 210) verify(fish.charge_speed == 280 && fish.kuo_state == KuoState.Normal, "normal after recoil");
+    if (test_frame == 240) verify(seen_states == 15 && correct_bounce && corner.charge_speed == 280, "speed cycle and walls");
 }
 if (test_frame > 375 && test_frame < 600) {
     var _active = 0;

@@ -3,19 +3,9 @@ event_inherited();
 image_xscale = 4;
 image_yscale = 4;
 
-enum KuoState { Wander, Windup, Burst, Recover }
-wander_speed = random_range(180, 240);
-burst_speed = 555;
-notice_range = 390;
-windup_time = 0.29;
-burst_time = 0.62;
-recover_time = 0.68;
-wait_min = 1.5;
-wait_max = 3.5;
-kuo_state = KuoState.Wander;
-state_left = random_range(wait_min, wait_max);
-turn_left = 0;
-charge_speed = wander_speed;
+// Spawns share the room's tuning, but never timers, heading, samples or speed rolls.
+if (!variable_instance_exists(id, "kuo_config")) kuo_config = kuo_defaults();
+charge_started = false;
 charge_heading = 0;
 charge_x = 1;
 charge_y = 0;
@@ -47,7 +37,7 @@ charge_pose = function(_moving) {
     }
 };
 
-// Reflections change the trajectory, never the committed target.
+// A flat surface flips only its normal component. Speed is independent of heading.
 charge_bounce = function(_part) {
     var _wall_x = !enemy_can_move(charge_x * _part, 0);
     var _wall_y = !enemy_can_move(0, charge_y * _part);
@@ -63,11 +53,10 @@ charge_bounce = function(_part) {
     return true;
 };
 
-begin_recovery = function() {
-    kuo_state = KuoState.Recover;
-    state_left = recover_time;
-    charge_speed = 0;
-};
+speed_trail = [];
+trail_left = 0;
+knocked = false;
+kuo_normal();
 
 kuo_contact = function() {
     var _body_x = 4 * abs(image_xscale);
@@ -77,5 +66,7 @@ kuo_contact = function() {
     if (_player != noone && collision_line(x, y, _player.x, _player.y, obj_collisor, false, true) == noone) {
         if (bite_remaining <= 0) bite_remaining = sprite_get_number(spr_kuo_bite_side) / sprite_get_speed(spr_kuo_bite_side);
         _player.take_enemy_hit(charge_heading);
+        return true;
     }
+    return false;
 };

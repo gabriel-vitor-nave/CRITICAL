@@ -28,8 +28,15 @@ var _lines = [
     "F6 Critico     F7 Invulneravel",
     "F8 Gerador " + (_s.spawn_paused ? "pausado" : "ativo") + "    C Limite " + (_s.enemy_limit == 0 ? "livre" : string(_s.enemy_limit)),
     "J/K min/max    L/M crit min/max",
-    "F10 Restaurar     R Reiniciar"
+    "F10 Restaurar     R Reiniciar",
+    "V  Ajustes do Kuo-toa"
 ];
+if (tune_open) {
+    var _cfg = _s.kuo_tuning;
+    var _field = tune_fields[tune_index];
+    array_push(_lines, _field[1] + "   " + string_format(_cfg[$ _field[0]], 0, 3));
+    array_push(_lines, "U/I selecionar     O/P ajustar");
+}
 if (notice_time > 0) array_push(_lines, notice);
 var _x = display_get_gui_width() - 380;
 var _color = draw_get_color(), _alpha = draw_get_alpha();

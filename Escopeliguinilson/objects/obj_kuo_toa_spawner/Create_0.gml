@@ -5,6 +5,7 @@ spawn_min_distance = 240;
 spawn_warning = 0.25;
 // With the 0.25s warning, average about 4.4 Kuo-toas and 2.9 kobolds per minute.
 kobold_chance = 0.40;
+kuo_tuning = kuo_defaults();
 spawn_scale = 4;
 kobold_scale = 4;
 spawn_pending = undefined;
@@ -71,7 +72,9 @@ spawn_find = function(_kind) {
 // Both manual and delayed spawns validate the actual creation frame.
 spawn_commit = function(_spot) {
     if (is_undefined(_spot) || !spawn_available() || !spawn_position_clear(_spot.px, _spot.py)) return false;
-    var _enemy = instance_create_layer(_spot.px, _spot.py, layer, _spot.kind);
+    var _enemy = _spot.kind == obj_kuo_toa
+        ? instance_create_layer(_spot.px, _spot.py, layer, _spot.kind, { kuo_config: kuo_tuning })
+        : instance_create_layer(_spot.px, _spot.py, layer, _spot.kind);
     _enemy.image_xscale = _spot.scale;
     _enemy.image_yscale = _spot.scale;
     return true;
