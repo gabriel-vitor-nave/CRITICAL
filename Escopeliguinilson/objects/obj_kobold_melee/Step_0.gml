@@ -1,4 +1,5 @@
 if (hurt_remaining > 0) {
+    kobold_release();
     pursuing = true;
     tactic = KoboldMove.Approach;
     tactic_time = 0;
@@ -12,6 +13,8 @@ attack_cooldown = max(0, attack_cooldown - _dt);
 var _player = instance_find(obj_player, 0);
 loss_left = max(0, loss_left - _dt);
 sense_left -= _dt;
+slot_left = max(0, slot_left - _dt);
+press_left = max(0, press_left - _dt);
 var _walking = false;
 
 if (!attacking && _player != noone && _player.hearts > 0) {
@@ -20,7 +23,10 @@ if (!attacking && _player != noone && _player.hearts > 0) {
     var _dx = _px - x;
     var _dy = _py - y;
     var _range = point_distance(x, y, _px, _py);
-    if (sense_left <= 0) kobold_sense(_player, _range);
+    if (sense_left <= 0) {
+        kobold_sense(_player, _range);
+        kobold_coordinate(_player, _range);
+    }
 
     if (pursuing) {
         pressure_time += _dt;
@@ -34,7 +40,8 @@ if (!attacking && _player != noone && _player.hearts > 0) {
         if (tactic == KoboldMove.Approach) {
             if (_range <= stab_range && abs(_cross - _offset) <= 30
                 && collision_line(x, y, _player.x, _player.y, obj_collisor, false, true) == noone) {
-                if (attack_cooldown <= 0) {
+                if (attack_cooldown <= 0 && kobold_can_strike()) {
+                    kobold_release();
                     attacking = true;
                     pressure_time = 0;
                 }
@@ -43,6 +50,8 @@ if (!attacking && _player != noone && _player.hearts > 0) {
                 goal_y = _py - dcos(heading) * _offset;
                 _walking = walk_toward(goal_x, goal_y, chase_speed * _dt);
             }
+        } else if (tactic == KoboldMove.Flank) {
+            _walking = kobold_flank_step(_px, _py, _range, _dt);
         } else if (tactic == KoboldMove.Regroup) {
             if (!instance_exists(companion) || companion.hit_points <= 0 || ally_count > 0
                 || point_distance(x, y, companion.x, companion.y) <= 90) {
@@ -97,6 +106,7 @@ while (frame_ms >= _timing[image_index]) {
         image_index = 0;
         if (attacking) {
             attacking = false;
+            sense_left = 0;
             attack_cooldown = random_range(0.45, 1.1) - 0.18 * boldness;
             tactic_time = 0;
             play_pose(_pose.idle);

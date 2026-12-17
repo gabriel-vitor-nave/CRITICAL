@@ -6,6 +6,8 @@ function kobold_sense(_player, _range) {
     }
     ds_list_clear(nearby);
     var _count = collision_circle_list(x, y, sense_radius, obj_kobold_melee, false, true, nearby, false);
+    separation_x = 0;
+    separation_y = 0;
     ally_count = 0;
     companion = noone;
     var _closest = sense_radius;
@@ -17,6 +19,12 @@ function kobold_sense(_player, _range) {
         if (collision_line(x, y, _a.x, _a.y, obj_collisor, false, true) != noone) continue;
         if (_dist <= group_radius) {
             ally_count++;
+            if (_dist < spacing) {
+                var _away = _dist > 0 ? point_direction(_a.x, _a.y, x, y) : (id < _a ? 0 : 180);
+                var _strength = 1 - _dist / spacing;
+                separation_x += lengthdir_x(_strength, _away);
+                separation_y += lengthdir_y(_strength, _away);
+            }
             // Only a nearby witness can pass the alert on.
             if (_a.pursuing && point_distance(_a.x, _a.y, _player.x, _player.y) < group_radius) pursuing = true;
         }
@@ -28,6 +36,9 @@ function kobold_sense(_player, _range) {
     if (!pursuing && _range < alert_range + (_player.attacking ? 55 : 0)
         && collision_line(x, y, _player.x, _player.y, obj_collisor, false, true) == noone) pursuing = true;
 
+    var _length = max(1, point_distance(0, 0, separation_x, separation_y));
+    separation_x /= _length;
+    separation_y /= _length;
     courage = clamp(0.08 + 0.36 * boldness + 0.22 * hit_points / max_health
         + 0.19 * min(2, ally_count) - (loss_left > 0 ? 0.22 : 0), 0, 1);
     if (courage < 0.46) cautious = true;
