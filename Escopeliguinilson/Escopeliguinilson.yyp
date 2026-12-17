@@ -10,6 +10,8 @@
   },
   "defaultScriptType":1,
   "Folders":[
+    {"$GMFolder":"","%Name":"Scripts","folderPath":"folders/Scripts.yy","name":"Scripts","resourceType":"GMFolder","resourceVersion":"2.0",},
+    {"$GMFolder":"","%Name":"Botas","folderPath":"folders/Sprites/Botas.yy","name":"Botas","resourceType":"GMFolder","resourceVersion":"2.0",},
     {"$GMFolder":"","%Name":"Objects","folderPath":"folders/Objects.yy","name":"Objects","resourceType":"GMFolder","resourceVersion":"2.0",},
     {"$GMFolder":"","%Name":"Sprites","folderPath":"folders/Sprites.yy","name":"Sprites","resourceType":"GMFolder","resourceVersion":"2.0",},
     {"$GMFolder":"","%Name":"Espada Grande","folderPath":"folders/Sprites/Espada Grande.yy","name":"Espada Grande","resourceType":"GMFolder","resourceVersion":"2.0",},
@@ -30,6 +32,12 @@
   },
   "name":"Escopeliguinilson",
   "resources":[
+    {"id":{"name":"spr_boot_smoke","path":"sprites/spr_boot_smoke/spr_boot_smoke.yy",},},
+    {"id":{"name":"boot_effects","path":"scripts/boot_effects/boot_effects.yy",},},
+    {"id":{"name":"boot_actions","path":"scripts/boot_actions/boot_actions.yy",},},
+    {"id":{"name":"spr_boot_up","path":"sprites/spr_boot_up/spr_boot_up.yy",},},
+    {"id":{"name":"spr_boot_down","path":"sprites/spr_boot_down/spr_boot_down.yy",},},
+    {"id":{"name":"spr_boot_side","path":"sprites/spr_boot_side/spr_boot_side.yy",},},
     {"id":{"name":"obj_camera","path":"objects/obj_camera/obj_camera.yy",},},
     {"id":{"name":"obj_collisor","path":"objects/obj_collisor/obj_collisor.yy",},},
     {"id":{"name":"obj_damage_number","path":"objects/obj_damage_number/obj_damage_number.yy",},},

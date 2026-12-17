@@ -42,7 +42,7 @@ draw_set_color(_color);
 
 // Stagger the shimmer by flight direction. Only this light uses additive blending.
 if (trail_count > 0) {
-    var _phase = floor(current_time * 0.001 * sprite_get_speed(spr_magic_light));
+    var _phase = floor(light_time * sprite_get_speed(spr_magic_light));
     var _frame = (_phase + round(6 + 3 * vx + 4 * vy)) mod sprite_get_number(spr_magic_light);
     gpu_push_state();
     gpu_set_texfilter(false);

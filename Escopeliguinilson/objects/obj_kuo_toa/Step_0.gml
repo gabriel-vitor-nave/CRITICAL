@@ -1,6 +1,6 @@
-var _dt = enemy_recover(min(delta_time * 0.000001, 0.05));
+var _dt = enemy_recover(world_dt());
 if (_dt <= 0) exit;
-image_speed = 1;
+image_speed = world_rate();
 bite_remaining = max(0, bite_remaining - _dt);
 if (!charge_started) {
     var _target = instance_find(obj_player, 0);

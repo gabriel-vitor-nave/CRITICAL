@@ -1,4 +1,5 @@
-var _dt = min(delta_time * 0.000001, 0.05);
+var _real_dt = min(delta_time * 0.000001, 0.05);
+var _dt = world_dt();
 if (keyboard_check_pressed(ord("R"))) {
     room_restart();
     exit;
@@ -14,6 +15,10 @@ var _bottom_edge = room_height - min((sprite_get_height(spr_player_idle) - _orig
 // Queue a slot change until the active attack ends.
 if (keyboard_check_pressed(ord("1")) || keyboard_check_pressed(vk_numpad1)) requested_weapon = PlayerWeapon.Dagger;
 if (keyboard_check_pressed(ord("2")) || keyboard_check_pressed(vk_numpad2)) requested_weapon = PlayerWeapon.Magic;
+if (keyboard_check_pressed(ord("3")) || keyboard_check_pressed(vk_numpad3)) requested_weapon = PlayerWeapon.Boots;
+boot_effect_step(_real_dt, _dt);
+boot_delay = max(0, boot_delay - _real_dt);
+if (boot_delay < 0.000001) boot_delay = 0;
 magic_cooldown = max(0, magic_cooldown - _dt);
 heart_time += _dt;
 for (var _i = array_length(foot_dust) - 1; _i >= 0; _i--) {
@@ -71,13 +76,16 @@ if (_defeated || hurt_remaining > 0) {
 }
 
 // Commit the new slot only when the equip or removal animation has finished.
-if (!attacking && hat_step(_dt)) exit;
-if (!attacking && weapon != requested_weapon) {
-    weapon = requested_weapon;
-    attack_buffer = 0;
-    image_speed = 1;
+if (boot_mode == BootMode.Kick) {
+    boot_dash(_real_dt, _left_edge, _top_edge, _right_edge, _bottom_edge);
+    exit;
 }
+if (requested_weapon != weapon && boot_mode == BootMode.Focus) boot_unfocus();
+if (!attacking && equipment_step(_real_dt)) exit;
 var _pressed = keyboard_check_pressed(ord("X")) || mouse_check_button_pressed(mb_left);
+var _boots = weapon == PlayerWeapon.Boots;
+if (_boots && boot_controls(_real_dt, _pressed)) exit;
+var _sprint = _boots && boot_delay <= 0;
 var _dt_ms = _dt * 1000;
 var _left = keyboard_check(vk_left) || keyboard_check(ord("A"));
 var _right = keyboard_check(vk_right) || keyboard_check(ord("D"));
@@ -104,7 +112,7 @@ var _sprites = facing_sprites[facing];
 image_xscale = facing == PlayerFacing.Left ? -player_scale : player_scale;
 
 // Normalize the target before easing both components with the same blend.
-var _target_speed = move_speed / max(1, _input_length);
+var _target_speed = move_speed * (_sprint ? 2 : 1) / max(1, _input_length);
 var _response = 19;
 if (_input_length == 0) {
     _response = 32;
@@ -154,7 +162,9 @@ if (_blocked_y || _end_y != _next_y) {
 var _moving = move_velocity_x != 0 || move_velocity_y != 0;
 // Measure actual walking distance so walls, recoil and idle frames never kick up dust.
 var _travel = point_distance(_start_x, _start_y, x, y);
-if (_travel > 0) {
+if (_sprint && _travel > 0) {
+    boot_emit(_start_x, _start_y, _travel);
+} else if (_travel > 0) {
     step_distance += _travel;
     if (step_distance >= 54) {
         step_distance -= 54;
@@ -167,6 +177,10 @@ if (_travel > 0) {
         });
         step_side = -step_side;
     }
+}
+if (_boots) {
+    boot_walk(_moving, _dt);
+    exit;
 }
 if (weapon == PlayerWeapon.Magic && cast_step(_dt, _pressed, _travel > 0)) exit;
 if (weapon == PlayerWeapon.Dagger) {

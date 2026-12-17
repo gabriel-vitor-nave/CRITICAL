@@ -30,6 +30,7 @@ if (hearts == 1) {
     }
 }
 
+var _heart_alpha = boot_mode == BootMode.Focus ? 0.38 : 1;
 var _scale = 4;
 var _width = sprite_get_width(spr_heart_ui) * _scale;
 var _margin = 20;
@@ -40,10 +41,10 @@ for (var _i = 0; _i < max_hearts; _i++) {
     var _heart_x = _margin + _i * (_width + _spacing);
     var _heart_y = _margin + round(4 * sin(heart_time * (2.6 + _i * 0.22) + _i * 2.1));
     if (_i < hearts) {
-        draw_sprite_ext(spr_heart_ui, 0, _heart_x, _heart_y, _scale, _scale, 0, c_white, 1);
+        draw_sprite_ext(spr_heart_ui, 0, _heart_x, _heart_y, _scale, _scale, 0, c_white, _heart_alpha);
     } else {
         var _progress = heart_drain_duration > 0 ? 1 - heart_drain_remaining[_i] / heart_drain_duration : 1;
         var _frame = min(_drain_frames - 1, floor(_progress * _drain_frames));
-        draw_sprite_ext(spr_heart_drain, _frame, _heart_x, _heart_y, _scale, _scale, 0, c_white, 1);
+        draw_sprite_ext(spr_heart_drain, _frame, _heart_x, _heart_y, _scale, _scale, 0, c_white, _heart_alpha);
     }
 }

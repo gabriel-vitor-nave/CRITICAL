@@ -1,5 +1,6 @@
 // Direction is supplied by the caster. The visible beam follows the route of its tip.
 bolt_speed = 1000;
+light_time = 0;
 wall_hits = 0;
 wall_limit = 4;
 random_bounce = false;
@@ -20,7 +21,8 @@ spark = function(_final) {
     var _fx = instance_create_depth(round(x), round(y), depth - 1, obj_magic_burst);
     _fx.image_xscale = _final ? 4 : 2;
     _fx.image_yscale = _fx.image_xscale;
-    _fx.image_speed = _final ? 1 : 1.6;
+    _fx.base_rate = _final ? 1 : 1.6;
+    _fx.image_speed = _fx.base_rate * world_rate();
     if (!_final) return;
     // Only the visual trace lingers. The bolt and its collision end immediately.
     _fx.afterglow = { xs: trail_x, ys: trail_y, count: trail_count, head: trail_head, size: cell };

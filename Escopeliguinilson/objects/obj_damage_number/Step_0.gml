@@ -1,2 +1,2 @@
-age += min(delta_time * 0.000001, 0.05);
+age += world_dt();
 if (age >= lifetime) instance_destroy();

@@ -6,7 +6,7 @@ if (hurt_remaining > 0) {
     attacking = false;
     play_pose(poses[heading div 90].idle);
 }
-var _dt = enemy_recover(min(delta_time * 0.000001, 0.05));
+var _dt = enemy_recover(world_dt());
 if (_dt <= 0) exit;
 attack_cooldown = max(0, attack_cooldown - _dt);
 var _player = instance_nearest(x, y, obj_player);

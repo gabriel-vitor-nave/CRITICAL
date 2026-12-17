@@ -30,7 +30,8 @@ image_speed = 1;
 attack_buffer = 0;
 attack_hit_targets = [];
 
-enum PlayerWeapon { Dagger, Magic }
+enum PlayerWeapon { Dagger, Magic, Boots }
+boot_init();
 weapon = PlayerWeapon.Dagger;
 requested_weapon = weapon;
 hat_poses = [spr_magic_equip_side, spr_magic_equip_side, spr_magic_equip_down, spr_magic_equip_up];
@@ -236,10 +237,11 @@ heart_drain_remaining = array_create(max_hearts, 0);
 defeat_remaining = 0;
 
 take_enemy_hit = function(_direction) {
-    if (hearts <= 0 || hurt_immunity > 0 || hurt_remaining > 0) {
+    if (boot_mode == BootMode.Kick || hearts <= 0 || hurt_immunity > 0 || hurt_remaining > 0) {
         return;
     }
 
+    if (boot_mode == BootMode.Focus) boot_unfocus();
     hearts--;
     heart_drain_remaining[hearts] = heart_drain_duration;
     hurt_remaining = hearts == 0 ? defeat_knockback_duration : hit_knockback_duration;

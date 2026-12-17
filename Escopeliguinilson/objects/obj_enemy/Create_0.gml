@@ -121,6 +121,20 @@ draw_enemy = function(_x, _y, _body, _facing, _stretch_x = 1, _stretch_y = 1) {
     var _draw_y = _y + lengthdir_y(_feet, image_angle - 90)
         - lengthdir_y(_feet * _stretch_y, _angle - 90);
 
+    // Outline the exact animated pose, including recoil and mirrored attacks.
+    if (instance_exists(obj_player) && obj_player.boot_mode == BootMode.Focus
+        && obj_player.boot_target == id) {
+        var _prev_fog = gpu_get_fog();
+        gpu_set_fog(true, #FFDE42, 0, 1);
+        for (var _i = 0; _i < 8; _i++) {
+            draw_sprite_ext(sprite_index, image_index,
+                _draw_x + round(3 * dcos(_i * 45)), _draw_y + round(3 * dsin(_i * 45)),
+                image_xscale * _facing * _stretch_x, image_yscale * _stretch_y,
+                _angle, c_white, image_alpha);
+        }
+        gpu_set_fog(_prev_fog);
+    }
+
     var _fog;
     if (hurt_flash > 0) {
         _fog = gpu_get_fog();

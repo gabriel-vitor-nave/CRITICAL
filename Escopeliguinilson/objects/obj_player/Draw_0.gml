@@ -1,3 +1,4 @@
+boot_draw_trail();
 if (array_length(foot_dust) > 0) {
     var _dust_filter = gpu_get_texfilter();
     gpu_set_texfilter(false);
@@ -11,7 +12,7 @@ if (array_length(foot_dust) > 0) {
 }
 
 if (hearts > 0 && hurt_remaining <= 0) {
-    if (weapon == PlayerWeapon.Magic || sprite_index == hat_poses[facing]) {
+    if (boot_progress > 0 || weapon == PlayerWeapon.Magic || sprite_index == hat_poses[facing]) {
         var _filter = gpu_get_texfilter();
         gpu_set_texfilter(false);
         draw_self();

@@ -1,3 +1,5 @@
+if (world_rate() < 1 && instance_exists(obj_player) && obj_player.boot_mode == BootMode.Focus
+    && !array_contains(obj_player.boot_targets, id)) exit;
 // One GUI pixel per glyph pixel, independent of camera zoom and sprite scaling.
 var _cam = view_camera[0];
 if (_cam == -1) exit;

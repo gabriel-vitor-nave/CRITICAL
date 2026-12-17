@@ -1,4 +1,4 @@
-spawn_cooldown -= min(delta_time * 0.000001, 0.05);
+spawn_cooldown -= world_dt();
 if (spawn_cooldown > 0) {
     exit;
 }

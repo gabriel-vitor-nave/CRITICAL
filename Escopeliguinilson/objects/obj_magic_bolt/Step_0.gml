@@ -1,1 +1,2 @@
-advance_bolt(bolt_speed * min(delta_time * 0.000001, 0.05));
+light_time += world_dt();
+advance_bolt(bolt_speed * world_dt());
