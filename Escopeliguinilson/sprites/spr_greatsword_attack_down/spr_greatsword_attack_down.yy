@@ -29,8 +29,8 @@
   "nineSlice":null,
   "origin":9,
   "parent":{
-    "name":"Espada Grande",
-    "path":"folders/Sprites/Espada Grande.yy",
+    "name":"armas",
+    "path":"folders/Sprites/armas.yy",
   },
   "preMultiplyAlpha":false,
   "resourceType":"GMSprite",

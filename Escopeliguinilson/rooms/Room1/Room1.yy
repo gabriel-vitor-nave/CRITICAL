@@ -31,8 +31,8 @@
   ],
   "name":"Room1",
   "parent":{
-    "name":"Escopeliguinilson",
-    "path":"Escopeliguinilson.yyp",
+    "name":"Salas",
+    "path":"folders/Salas.yy",
   },
   "parentRoom":null,
   "physicsSettings":{

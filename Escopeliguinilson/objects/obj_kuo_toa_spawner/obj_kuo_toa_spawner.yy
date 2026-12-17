@@ -9,8 +9,8 @@
   "name":"obj_kuo_toa_spawner",
   "overriddenProperties":[],
   "parent":{
-    "name":"Objects",
-    "path":"folders/Objects.yy",
+    "name":"inimigos",
+    "path":"folders/Objects/inimigos.yy",
   },
   "parentObjectId":null,
   "persistent":false,
