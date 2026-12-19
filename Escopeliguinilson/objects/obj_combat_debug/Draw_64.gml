@@ -2,7 +2,8 @@ if (!panel_open) exit;
 var _p = instance_find(obj_player, 0);
 var _s = instance_find(obj_kuo_toa_spawner, 0);
 if (_p == noone || _s == noone) exit;
-var _spec = _p.loadout[_p.weapon];
+var _boots = _p.weapon == PlayerWeapon.Boots;
+var _spec = _p.loadout[_boots ? PlayerWeapon.Dagger : _p.weapon];
 var _state = _p.hearts <= 0 ? "derrota" : (_p.hurt_remaining > 0 ? "recuo"
     : (_p.attacking ? "ataque" : (_p.weapon != _p.requested_weapon ? "troca"
     : (_p.move_velocity_x != 0 || _p.move_velocity_y != 0 ? "corrida" : "parado"))));
@@ -21,7 +22,7 @@ var _lines = [
     "COMBAT   /   F1 ocultar    " + string(fps) + " FPS",
     string(instance_number(obj_enemy)) + " inimigos    " + string(instance_number(obj_magic_bolt)) + " projeteis",
     _state + "   /   " + _dirs[_p.facing] + (_p.debug_invulnerable ? "   /   IMUNE" : ""),
-    _spec.label + "    " + _expr + "    " + string(5 * (21 - _spec.critical_min)) + "% crit",
+    (_boots ? "Botas    chute 3-10" : _spec.label + "    " + _expr + "    " + string(5 * (21 - _spec.critical_min)) + "% crit"),
     _last, "Proximo   " + _next,
     "F2 2 Kobolds    F3 2 Kuo-toas",
     "B Dupla mista     F9 Limpar",

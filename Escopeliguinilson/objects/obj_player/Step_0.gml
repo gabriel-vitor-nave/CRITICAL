@@ -100,9 +100,13 @@ var _input_length = sqrt(_axis_x * _axis_x + _axis_y * _axis_y);
 var _stop_now = _input_length == 0 && (_cancel_x || _cancel_y);
 var _previous_facing = facing;
 var _previous_sprites = facing_sprites[_previous_facing];
-// Vertical input chooses the sprite on diagonals. A stab keeps its initial facing.
+// When both axes are active, a newly pressed horizontal direction wins the tie.
 if (!attacking) {
-    if (_axis_y != 0) {
+    var _pressed_horizontal = keyboard_check_pressed(vk_left) || keyboard_check_pressed(vk_right)
+        || keyboard_check_pressed(ord("A")) || keyboard_check_pressed(ord("D"));
+    if (_axis_x != 0 && _axis_y != 0 && _pressed_horizontal) {
+        facing = _axis_x < 0 ? PlayerFacing.Left : PlayerFacing.Right;
+    } else if (_axis_y != 0) {
         facing = _axis_y < 0 ? PlayerFacing.Up : PlayerFacing.Down;
     } else if (_axis_x != 0) {
         facing = _axis_x < 0 ? PlayerFacing.Left : PlayerFacing.Right;
@@ -187,7 +191,7 @@ if (weapon == PlayerWeapon.Dagger) {
     // A tap at the end of a stab can start the next one without a neutral frame.
     attack_buffer = max(0, attack_buffer - _dt_ms);
     if (_pressed && requested_weapon == weapon) {
-        attack_buffer = 70;
+        attack_buffer = loadout[PlayerWeapon.Dagger].buffer_ms;
     }
     if (!attacking && attack_buffer > 0) {
         attacking = true;

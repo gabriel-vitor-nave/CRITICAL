@@ -29,8 +29,11 @@ attacking = false;
 image_speed = 1;
 attack_buffer = 0;
 attack_hit_targets = [];
+loadout = combat_loadout();
+next_roll = undefined;
+last_hit = undefined;
+debug_invulnerable = false;
 
-enum PlayerWeapon { Dagger, Magic, Boots }
 boot_init();
 weapon = PlayerWeapon.Dagger;
 requested_weapon = weapon;
@@ -65,7 +68,7 @@ cast_step = function(_dt, _pressed, _moving) {
     if (!attacking) {
         if (!_pressed || magic_cooldown > 0) return false;
         attacking = true;
-        magic_cooldown = 0.65;
+        magic_cooldown = loadout[PlayerWeapon.Magic].cooldown;
         cast_elapsed = 0;
         cast_released = false;
         image_speed = 0;
@@ -76,14 +79,22 @@ cast_step = function(_dt, _pressed, _moving) {
     if (!cast_released && cast_elapsed >= min(3, image_number - 1)) {
         cast_released = true;
         static _angles = [0, 180, 270, 90];
-        static _spread = [-90, -18, 180, 18, 90];
+        var _magic = loadout[PlayerWeapon.Magic];
+        var _spread = _magic.spread;
         for (var _i = 0; _i < array_length(_spread); _i++) {
-            var _angle = _angles[facing] + _spread[_i];
+            var _shot = _spread[_i];
+            var _offset = _shot.offset * (_shot.wild ? choose(-1, 1) : 1);
+            var _angle = _angles[facing] + _offset;
             // The long trails pass behind the caster without covering the face.
             var _bolt = instance_create_depth(x, y - 6 * player_scale, depth + 1, obj_magic_bolt);
+            _bolt.caster = id;
+            _bolt.missile = _magic;
             _bolt.vx = dcos(_angle);
             _bolt.vy = -dsin(_angle);
-            _bolt.random_bounce = (_angle mod 90 == 0);
+            _bolt.random_bounce = _shot.wild;
+            _bolt.bolt_speed = _magic.bolt_speed;
+            _bolt.wall_limit = _magic.wall_limit;
+            _bolt.blast_radius = _magic.blast_radius;
             // Trace from the body to the hands so close targets and nearby walls still count.
             if (_bolt.wall_at(_bolt.x, _bolt.y)) _bolt.y = y;
             _bolt.advance_bolt((facing == PlayerFacing.Down ? 6 : 12) * player_scale);
@@ -125,6 +136,7 @@ draw_magic_hat = function(_x, _y, _sx, _sy, _angle) {
 };
 
 attack_check_hits = function() {
+    var _player = id;
     var _frame = floor(image_index);
     var _side = facing == PlayerFacing.Right || facing == PlayerFacing.Left;
     if (_frame < 1 || _frame > (_side ? 5 : 4)) {
@@ -140,29 +152,31 @@ attack_check_hits = function() {
     var _direction;
 
     if (_side) {
-        var _forward = facing == PlayerFacing.Right ? 1 : -1;
-        var _reach = _frame >= 4 ? 17 : 13;
-        var _inside = x + _forward * 4 * _scale_x;
-        var _tip = x + _forward * _reach * _scale_x;
+        var _forward = _player.facing == PlayerFacing.Right ? 1 : -1;
+        var _dagger = _player.loadout[PlayerWeapon.Dagger];
+        var _reach = _frame >= 4 ? _dagger.side.extended : _dagger.side.reach;
+        var _inside = _player.x + _forward * _dagger.side.start * _scale_x;
+        var _tip = _player.x + _forward * _reach * _scale_x;
         _left = min(_inside, _tip);
         _right = max(_inside, _tip);
-        _top = y - 7 * _scale_y;
-        _bottom = y - 2 * _scale_y;
+        _top = _player.y + (_dagger.side.centre_y - _dagger.side.half_width) * _scale_y;
+        _bottom = _player.y + (_dagger.side.centre_y + _dagger.side.half_width) * _scale_y;
         _direction = _forward == 1 ? 0 : 180;
     } else {
-        var _up = facing == PlayerFacing.Up;
-        _left = x - 6 * _scale_x;
-        _right = x + 6 * _scale_x;
-        _top = y - (_up ? 18 : 3) * _scale_y;
-        _bottom = y + (_up ? -3 : 7) * _scale_y;
+        var _up = _player.facing == PlayerFacing.Up;
+        var _vertical = _player.loadout[PlayerWeapon.Dagger].vertical;
+        _left = _player.x - _vertical.half_width * _scale_x;
+        _right = _player.x + _vertical.half_width * _scale_x;
+        _top = _player.y - (_up ? _vertical.up_end : -_vertical.down_start) * _scale_y;
+        _bottom = _player.y + (_up ? -_vertical.up_start : _vertical.down_end) * _scale_y;
         _direction = _up ? 90 : 270;
     }
 
     var _forward_x = lengthdir_x(1, _direction);
     var _forward_y = lengthdir_y(1, _direction);
     with (obj_enemy) {
-        if (hit_points <= 0 || array_contains(other.attack_hit_targets, id)
-                || (x - other.x) * _forward_x + (y - other.y) * _forward_y < -0.001) {
+        if (hit_points <= 0 || array_contains(_player.attack_hit_targets, id)
+                || (x - _player.x) * _forward_x + (y - _player.y) * _forward_y < -0.001) {
             continue;
         }
 
@@ -176,16 +190,16 @@ attack_check_hits = function() {
             continue;
         }
 
-        var _contact_x = clamp(other.x, _contact_left, _contact_right);
-        var _contact_y = clamp(other.y - 4 * abs(other.image_yscale), _contact_top, _contact_bottom);
-        if (collision_line(other.x, other.y, _contact_x, _contact_y, obj_collisor, false, true) != noone) {
+        var _contact_x = clamp(_player.x, _contact_left, _contact_right);
+        var _contact_y = clamp(_player.y - 4 * abs(_player.image_yscale), _contact_top, _contact_bottom);
+        if (collision_line(_player.x, _player.y, _contact_x, _contact_y, obj_collisor, false, true) != noone) {
             continue;
         }
 
-        array_push(other.attack_hit_targets, id);
-        var _push = (x == other.x && y == other.y)
-            ? _direction : point_direction(other.x, other.y, x, y);
-        take_hit(irandom_range(1, 4), _push);
+        _player.attack_hit_targets = array_concat(_player.attack_hit_targets, [id]);
+        var _push = (x == _player.x && y == _player.y)
+            ? _direction : point_direction(_player.x, _player.y, x, y);
+        combat_player_hit(_player, id, _player.loadout[PlayerWeapon.Dagger], _push);
     }
 };
 
@@ -237,7 +251,8 @@ heart_drain_remaining = array_create(max_hearts, 0);
 defeat_remaining = 0;
 
 take_enemy_hit = function(_direction) {
-    if (boot_mode == BootMode.Kick || hearts <= 0 || hurt_immunity > 0 || hurt_remaining > 0) {
+    if (debug_invulnerable || boot_mode == BootMode.Kick || hearts <= 0
+        || hurt_immunity > 0 || hurt_remaining > 0) {
         return;
     }
 

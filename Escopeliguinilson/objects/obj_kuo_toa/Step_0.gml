@@ -1,4 +1,4 @@
-var _dt = enemy_recover(world_dt());
+var _dt = enemy_recover(min(delta_time * 0.000001, 0.05) * world_rate());
 if (_dt <= 0) exit;
 image_speed = world_rate();
 bite_remaining = max(0, bite_remaining - _dt);
@@ -9,7 +9,7 @@ if (!charge_started) {
     charge_started = true;
 }
 
-var _distance = charge_speed * _dt;
+var _distance = kuo_config.normal_speed * _dt;
 if (_distance <= 0) {
     charge_pose(false);
     exit;

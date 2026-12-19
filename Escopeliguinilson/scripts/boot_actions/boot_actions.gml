@@ -190,7 +190,8 @@ function boot_dash(_dt, _left, _top, _right, _bottom) {
             boot_contact = true;
             boot_hit_x = boot_target.x;
             boot_hit_y = boot_target.y;
-            boot_target.take_hit(irandom_range(3, 10), point_direction(0, 0, boot_dx, boot_dy), 1.35);
+            var _hit = { damage: irandom_range(3, 10), critical: false };
+            boot_target.take_hit(_hit, point_direction(0, 0, boot_dx, boot_dy), 1.35);
             boot_pause = 0.064;
             boot_hit = 0.24;
             break;
